@@ -1,320 +1,184 @@
 <!DOCTYPE html>
 <html lang="th">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมการ์ดโอฮาน่า</title>
-    <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            background-color: #2c3e50;
-        }
-
-        .container {
-            text-align: center;
-            color: white;
-        }
-
-        .card-container {
-            text-align: center;
-            position: relative;
-            /* เพิ่มเพื่อวางกระดาษมินิเกม */
-        }
-
-        .card {
-            width: 200px;
-            height: 300px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 10px;
-            background-color: white;
-            border: 2px solid #ccc;
-            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
-            transition: transform 1s ease, opacity 0.5s ease;
-            opacity: 1;
-            transform: rotateY(180deg);
-            font-size: 1.5em;
-            position: relative;
-            flex-direction: column;
-        }
-
-        .card.show {
-            opacity: 1;
-            transform: rotateY(0);
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: url('pic/Ohanacard.jpg') no-repeat center;
-            background-size: cover;
-            border-radius: 10px;
-            transition: opacity 1.5s ease;
-            opacity: 1;
-        }
-
-        .card.show::before {
-            opacity: 0;
-        }
-
-        .minigame-paper {
-            position: absolute;
-            right: -220px;
-            /* วางทางด้านขวาของการ์ด */
-            top: 50%;
-            transform: translateY(-50%);
-            width: 200px;
-            padding: 20px;
-            background-color: #f9f9f9;
-            border: 2px solid #ccc;
-            border-radius: 10px;
-            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
-            font-size: 0.9em;
-            display: none;
-            /* เริ่มต้นซ่อนไว้ */
-        }
-
-        button {
-            margin-top: 20px;
-            padding: 10px 20px;
-            font-size: 1em;
-            border: none;
-            background-color: #27ae60;
-            color: white;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
-
-        button:hover {
-            background-color: #2ecc71;
-        }
-
-        .message {
-            font-size: 0.8em;
-            margin-top: 10px;
-            color: #2a2a2a;
-        }
-
-        .card-count {
-            font-size: 1.2em;
-            margin-bottom: 20px;
-            color: white;
-        }
-
-        footer {
-            margin-top: 20px;
-            font-size: 14px;
-            color: #ffffff;
-        }
-
-        .link {
-            text-decoration: underline;
-            color: #e67e22;
-            /* หรือสีที่คุณต้องการ */
-            cursor: pointer;
-        }
-
-        .link:hover {
-            color: #ad5a11;
-            /* สีเมื่อวางเมาส์ */
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เกมการ์ดโอฮาน่า</title>
+<meta name="claude:search" content="เกมการ์ดวงเหล้าโอฮาน่า จั่วไพ่ 52 ใบพร้อมกติกาแต่ละหน้าไพ่ ไพ่พลิกแบบสามมิติบนโต๊ะสักหลาดสีเขียว มีโหมดสุ่มมินิเกมและสุ่มคำสั่ง King แบบไม่ซ้ำ มีกล่องจับฉลากเลข 1-10 แบบซ่อนเลขได้สำหรับเกมทายระดับอารมณ์ ตั้งค่าซ่อนการนับไพ่และประวัติไพ่ได้ คล้ายเกม Kings Cup หรือ Ring of Fire">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--felt:#2f7d5b;--felt2:#1f5e44;--gold:#f2c14e;--ink:#fff8e7;--card:#fffdf6;--cardInk:#1d2a24;--red:#d6263b;--muted:#cfe7da;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--felt:#14513b;--felt2:#0a2e22;--gold:#e8b84a;--muted:#9cc5b0;color-scheme:dark}}
+:root[data-theme="dark"]{--felt:#14513b;--felt2:#0a2e22;--gold:#e8b84a;--muted:#9cc5b0;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:Kanit,Tahoma,sans-serif;color:var(--ink);background:radial-gradient(ellipse at center,var(--felt) 0%,var(--felt2) 75%);background-color:var(--felt2);display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+h1{font-weight:800;font-size:clamp(1.6rem,5vw,2.4rem);margin:18px 0 4px;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.tabs{display:flex;gap:6px;background:rgba(0,0,0,.25);padding:5px;border-radius:999px;margin:10px 0 18px}
+.tabs button{font:inherit;border:0;padding:8px 18px;border-radius:999px;background:none;color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--gold);color:#2a2006;font-weight:600}
+.view{display:none;flex-direction:column;align-items:center;width:100%;max-width:560px;padding:0 16px}
+.view.on{display:flex}
+.meter{width:220px;height:6px;background:rgba(0,0,0,.3);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.meter i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.count{font-size:.95rem;color:var(--muted);margin-bottom:14px}
+.table{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}
+.c3d{width:210px;height:300px;perspective:1000px}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.c3d.up .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.back{background:repeating-linear-gradient(45deg,#8e1b2b 0 10px,#a8253a 10px 20px);border:8px solid var(--card);display:grid;place-items:center}
+.back b{font-size:1.4rem;color:var(--gold);background:#5e0f1b;padding:6px 14px;border-radius:8px;border:2px solid var(--gold)}
+.front{transform:rotateY(180deg);background:var(--card);color:var(--cardInk);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center}
+.front.red{color:var(--red)}
+.corner{position:absolute;font-weight:800;line-height:1;font-size:1.3rem}
+.corner.tl{top:12px;left:12px}.corner.br{bottom:12px;right:12px;transform:rotate(180deg)}
+.pip{font-size:4.5rem;line-height:1}
+.rule{margin-top:10px;font-weight:600;font-size:1.05rem;color:var(--cardInk)}
+.note{position:relative;width:200px;background:var(--gold);color:#2a2006;padding:16px;border-radius:6px;transform:rotate(3deg);box-shadow:0 10px 20px rgba(0,0,0,.35);animation:drop .5s cubic-bezier(.3,1.6,.5,1)}
+.note small{display:block;opacity:.75;margin-bottom:4px}
+.note strong{font-size:1.1rem}
+@keyframes drop{from{opacity:0;transform:translateY(-40px) rotate(-8deg)}}
+.go{font:inherit;font-weight:600;font-size:1.1rem;margin-top:22px;padding:12px 40px;border:0;border-radius:999px;background:var(--gold);color:#2a2006;cursor:pointer;box-shadow:0 5px 0 #a87d1a;transition:transform .1s}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #a87d1a}
+.go.alt{background:var(--red);color:#fff;box-shadow:0 5px 0 #8e1b2b}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:16px;min-height:30px}
+.hist span{background:var(--card);color:var(--cardInk);border-radius:5px;padding:2px 7px;font-weight:600;font-size:.85rem}
+.hist span.red{color:var(--red)}
+.slot{width:100%;background:var(--card);color:var(--cardInk);border-radius:14px;padding:20px;text-align:center;margin-bottom:8px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.slot small{color:#5b6b63}
+.slot div{font-size:1.35rem;font-weight:600;min-height:2.2em;display:grid;place-items:center}
+.slot.spin div{filter:blur(1.5px);opacity:.6}
+.slot .left{font-size:.8rem;color:#5b6b63}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);background:#000c;color:#fff;padding:10px 18px;border-radius:999px;transition:transform .3s}
+.toast.on{transform:translate(-50%,0)}
+.opts{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:.85rem;color:var(--muted);margin-bottom:10px}
+.opts label{cursor:pointer}.opts input{accent-color:var(--gold)}
+.lot{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.lot.on{display:flex}
+.lotP{background:var(--felt2);border:2px solid var(--gold);border-radius:18px;padding:20px;width:min(360px,100%);text-align:center;animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+.lotP small{color:var(--muted)}.lotP h2{margin:2px 0 0;color:var(--gold)}
+.stage{position:relative;height:250px;display:flex;align-items:flex-end;justify-content:center}
+.box{position:relative;width:150px;height:100px;background:linear-gradient(#c98a45,#a96c30);border-radius:6px;box-shadow:0 10px 20px rgba(0,0,0,.4);animation:drop .6s cubic-bezier(.3,1.6,.5,1);z-index:2}
+.box::before{content:'';position:absolute;left:-8px;right:-8px;top:-14px;height:18px;background:#8a5524;border-radius:4px}
+.box::after{content:'?';position:absolute;inset:0;display:grid;place-items:center;font-size:2.4rem;font-weight:800;color:#5e3814}
+.box.shake{animation:shake .5s}
+@keyframes shake{20%{transform:rotate(-8deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+.tk{position:absolute;bottom:118px;width:110px;height:120px;background:var(--card);color:var(--cardInk);border-radius:10px;display:grid;place-items:center;font-size:4rem;font-weight:800;box-shadow:0 8px 16px rgba(0,0,0,.35);opacity:0;transform:translateY(100px) scale(.4);transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s;cursor:pointer;z-index:1}
+.tk.out{opacity:1;transform:none}
+.tk.hid{color:transparent;background:repeating-linear-gradient(45deg,#8e1b2b 0 8px,#a8253a 8px 16px)}
+.lotLeft{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+.lotP .go{margin-top:10px}
+.ghost{font:inherit;margin:10px 4px 0;padding:9px 16px;border-radius:999px;border:1.5px solid var(--muted);background:none;color:var(--ink);cursor:pointer}
+.ghost:disabled,.go:disabled{opacity:.4;cursor:default}
+footer{margin:auto 0 14px;padding-top:24px;font-size:.85rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
-
 <body>
+<h1>โอฮาน่า</h1>
+<div class="tabs"><button class="on" data-v="deck">จั่วการ์ด</button><button data-v="mini">สุ่มมินิเกม & King</button></div>
 
+<section class="view on" id="deck">
+  <div class="opts"><label><input type="checkbox" id="optCount" checked> นับจำนวนไพ่</label><label><input type="checkbox" id="optHist" checked> แสดงไพ่ที่จั่วแล้ว</label></div>
+  <div id="meterBox" style="display:flex;flex-direction:column;align-items:center"><div class="meter"><i id="bar"></i></div>
+  <div class="count" id="count">0 / 52 ใบ</div></div>
+  <div class="table">
+    <div class="c3d" id="card"><div class="inner">
+      <div class="face back"><b>OHANA</b></div>
+      <div class="face front" id="front"><span class="corner tl" id="c1"></span><span class="pip" id="pip"></span><div class="rule" id="rule"></div><span class="corner br" id="c2"></span></div>
+    </div></div>
+    <div id="noteBox"></div>
+  </div>
+  <button class="go" id="draw">จั่วการ์ด</button>
+  <div class="hist" id="hist"></div>
+</section>
 
-    <div class="card-container">
-        <div class="card-count" id="cardCount">เกมการ์ดโอฮาน่า</div>
-        <div id="card" class="card">
-            <div id="cardValue">Press Draw to Start</div>
-            <div id="cardMessage" class="message"></div>
-        </div>
-        <button id="drawButton" onclick="drawCard()">จั่วการ์ด</button>
+<section class="view" id="mini">
+  <div class="slot" id="sMini"><small>มินิเกม</small><div>กดสุ่มเพื่อเริ่ม</div><span class="left"></span></div>
+  <button class="go" id="bMini">สุ่มมินิเกม</button>
+  <div class="slot" id="sK" style="margin-top:26px"><small>คำสั่ง King</small><div>กดสุ่มคำสั่ง K</div><span class="left"></span></div>
+  <button class="go alt" id="bK">สุ่มคำสั่ง K</button>
+</section>
 
-        <!-- กระดาษแสดงมินิเกม -->
-        <div id="minigamePaper" class="minigame-paper"></div>
-        <footer>
-            Made by Overflow | <a href="Ohana Minigame.html" id="goToMinigame" class="link">สุ่มมินิเกม & King</a>
-        </footer>
+<footer>Made by Overflow</footer>
+<div class="lot" id="lot" role="dialog" aria-modal="true" aria-labelledby="lotTitle"><div class="lotP">
+  <small>จับฉลากทาย</small><h2 id="lotTitle"></h2>
+  <small>สุ่มเลขแล้วจำไว้ ห้ามให้คนอื่นเห็น</small>
+  <div class="stage"><div class="tk" id="tk"></div><div class="box" id="box"></div></div>
+  <div class="lotLeft" id="lotLeft"></div>
+  <button class="go" id="lotDraw">สุ่มเลข</button><br>
+  <button class="ghost" id="lotEye">ซ่อนเลข</button><button class="ghost" id="lotClose">ปิด</button>
+</div></div>
+<div class="toast" id="toast"></div>
 
+<script>
+const suits=['♠','♥','♦','♣'],ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const rules={'2':'หาดูโอ้โดนด้วย','3':'หาเพื่อน 2 คนโดนด้วย','4':'เพื่อนฝั่งซ้ายโดน','5':'ฮาเฮโดนทุกคน','6':'เพื่อนฝั่งขวาโดน','7':'ดวลปอดกับเพื่อน 1 คน','8':'พักผ่อน','9':'มินิเกม','10':'เลอะ','J':'จับหน้า','Q':'เพื่อนไม่คบ','K':'ทำตามกฎสั่ง','A':'โดนคนเดียว'};
+const minigames=['คำต่อท้าย 2 พยางค์','จับฉลากทายระดับความ เศร้า','จับฉลากทายระดับความ โกรธ','จับฉลากทายระดับความ ดีใจ','จับฉลากทายระดับความ กลัว','จับฉลากทายระดับความ หิว','จับฉลากทายระดับความ ง่วง','จำคำคนข้างหน้าหมวด สัตว์','จำคำคนข้างหน้าหมวด สิ่งของในห้อง','จำคำคนข้างหน้าหมวด ผลไม้','จำคำคนข้างหน้าหมวด ห้องครัว','จำคำคนข้างหน้าหมวด ขนมไทย','จำคำคนข้างหน้าหมวด สี','จำคำคนข้างหน้าหมวด ภาษาเทพ','จำคำคนข้างหน้าหมวด คำอุทาน','จำท่ารวม Step แค่ครึ่งบน','เลขท้ายบัตรประชาชน 2 ตัว','ร้องเพลงที่มีคำว่า “เธอ”','ร้องเพลงที่มี “ตัวเลข”','ร้องเพลงที่มี “สัตว์”','คิดว่าฉันพูด จริง หรือ โกหก','จังหวัดที่ลงท้ายด้วยคำว่า “บุรี”','อายุมากสุดโดน','อายุน้อยสุดโดน','มากสุดน้อย น้อยสุดโดน','ร้องเพลงเกี่ยวกับอาชีพ','ร้องเพลงที่มีคำว่า “ตก”','ร้องเพลงที่มีคำว่า “รัก”','อย่าหันตามฉัน','เกม ABC','เกมชักมือนับเลข','ห้ามหัวเราะ','ร้องเพลงคำลงท้าย','บอกชื่อสัตว์ที่มี ปีก','ต่อจังหวัด','บอกชื่อผีไทย','จับฉลากทายระดับความ เขิน','จับฉลากทายระดับความ เหนื่อย','จับฉลากทายระดับความ รัก','จับฉลากทายระดับความ เมา','จับฉลากทายระดับความ อิจฉา','บอกชื่อยี่ห้อรถ','บอกชื่อแบรนด์เสื้อผ้า','บอกชื่ออาหารที่มีคำว่า “ผัด”','บอกชื่อเมนูกาแฟ','บอกชื่อห้างสรรพสินค้า','บอกชื่อตัวการ์ตูน','บอกชื่อประเทศในเอเชีย','บอกชื่อนักร้องไทย','บอกชื่อผลไม้สีเหลือง','บอกคำที่ขึ้นต้นด้วย “ก”','บอกคำตรงข้าม','ร้องเพลงที่มีคำว่า “ฝน”','ร้องเพลงที่มีคำว่า “ใจ”','ร้องเพลงที่มีคำว่า “คิดถึง”','ร้องเพลงลูกทุ่ง','ร้องเพลงภาษาอังกฤษ','ฮัมเพลงให้เพื่อนทาย','นับเลขข้าม 7 (เลข 7 และหาร 7 ลงตัวให้ปรบมือ)','ฉันไม่เคย… (ใครเคยโดน)','ใบ้คำด้วยท่าทาง หมวดหนัง','ใบ้คำด้วยท่าทาง หมวดอาชีพ','ใบ้คำด้วยท่าทาง หมวดสัตว์','เป่ายิ้งฉุบรอบวง แพ้คนสุดท้ายโดน','จ้องตาห้ามกะพริบ','โหวตชี้: ใครน่าจะเมาก่อน','โหวตชี้: ใครเจ้าชู้สุด','โหวตชี้: ใครตื่นสายสุด','แบตมือถือน้อยสุดโดน','มาถึงสายสุดโดน','แต่งกลอนสดคนละวรรค','พูดเร็วห้ามผิด “ยักษ์ใหญ่ไล่ยักษ์เล็ก”','สะกดคำภาษาอังกฤษ','เล่าเรื่องต่อกันคนละประโยค','ห้ามพูดคำว่า “ใช่” และ “ไม่”'];
+const kActs=['ทำท่ากายบริหาร','เต้นเรื่อยๆ','ภาษาเทพ','ร้องเพลงตลอดเวลา','ใครถามให้ทำหน้าตลก','ใช้เสียงสูง','เลียนแบบเสียงสัตว์','ทำท่าซูเปอร์ฮีโร่','ยกมือไหว้ตลอดพร้อมพูดเพราะๆ ด้วยความเคารพ','ฝั่งขวาเป็น K แทน ให้สุ่มใหม่','โยกไหล่ตลอดเวลา','เป็นบัดดี้ชั่วคราว','ทำหน้าเศร้าตลอด','ให้ตอบทุกคำถามมีตัวเลขในนั้น','ยิ้มตลอดเวลา','บิดเอว บิดตูดไปมา','เต้นท่า Gangnam Style','เมื่อใครโดน A ให้โดนเป็นเพื่อนเขา','ทำท่าฮิปฮอป Gangster','พูดลงท้ายด้วย “จ้า” ทุกประโยค','พูดเหมือนพิธีกรข่าว','พูดภาษาถิ่นตลอด','ห้ามพูดคำว่า “ไม่”','ห้ามเรียกชื่อเพื่อนในวง','ห้ามชี้นิ้ว ใช้ศอกชี้แทน','ดื่มด้วยมือข้างที่ไม่ถนัด','เรียกทุกคนว่า “ท่าน”','พูดแบบหุ่นยนต์','พูดได้แค่กระซิบ','ก่อนดื่มต้องชนแก้วกับคนข้างๆ','ทำเสียงเอฟเฟกต์ทุกครั้งที่ขยับ','พูดภาษาอังกฤษล้วน','ห้ามพูดภาษาอังกฤษ','โบกมือแบบนางงามตลอด','ทุกครั้งที่ดื่มต้องตะโกน “ชนแก้ว!”','ห้ามแตะโทรศัพท์','ทุกคนต้องเรียกคุณว่า “บอส”','เป็นผู้ช่วยของ K คนก่อน','ห้ามหัวเราะ หลุดเมื่อไหร่โดน','ทำหน้าตกใจทุกครั้งที่มีคนพูด','พากย์มวยบรรยายสิ่งที่เกิดในวง','ตอบทุกคำถามเป็นเพลง','เอาของในห้องมาทำเป็นหมวกใส่','พูดจบประโยคต้องขยิบตา','เดินแบบนายแบบทุกครั้งที่ลุก','ต้องชมคนที่พูดด้วยก่อนตอบทุกครั้ง'];
+const $=id=>document.getElementById(id);
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1800)};
+// no-repeat bags
+function bag(list,name){let pool=[];return()=>{if(!pool.length){if(name)toast('สุ่ม'+name+'ครบแล้ว เริ่มรอบใหม่');pool=[...list]}return pool.splice(Math.floor(Math.random()*pool.length),1)[0]}}
+const nextMini=bag(minigames,'มินิเกม'),nextK=bag(kActs,'คำสั่ง K');
+const deckMini=bag(minigames),deckK=bag(kActs);
 
-    </div>
+let deck=[],drawn=0,busy=false;
+function newDeck(){deck=[];for(const s of suits)for(const r of ranks)deck.push({r,s});for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}drawn=0;$('hist').innerHTML='';$('noteBox').innerHTML='';$('card').classList.remove('up');$('draw').textContent='จั่วการ์ด';upd()}
+function upd(){$('count').textContent=drawn+' / 52 ใบ';$('bar').style.width=(drawn/52*100)+'%'}
+function draw(){
+  if(busy)return;
+  if(!deck.length){newDeck();return}
+  closeLot();busy=true;const card=$('card'),wasUp=card.classList.contains('up');
+  card.classList.remove('up');$('noteBox').innerHTML='';
+  setTimeout(()=>{
+    const c=deck.pop();drawn++;upd();
+    const red=c.s==='♥'||c.s==='♦';
+    $('front').classList.toggle('red',red);
+    $('c1').textContent=$('c2').textContent=c.r+c.s;$('pip').textContent=c.s;
+    $('rule').textContent=c.r==='K'?'K: '+deckK():rules[c.r];
+    card.classList.add('up');
+    if(c.r==='9')setTimeout(()=>{$('noteBox').innerHTML='<div class="note"><small>มินิเกม</small><strong></strong></div>';const m=deckMini();$('noteBox').querySelector('strong').textContent=m;if(isLot(m))setTimeout(()=>openLot(m,true),800)},450);
+    const h=document.createElement('span');h.textContent=c.r+c.s;if(red)h.className='red';$('hist').prepend(h);
+    if(!deck.length)$('draw').textContent='เริ่มเกมใหม่';
+    busy=false;
+  },wasUp?350:0);
+}
+$('draw').onclick=draw;
 
-    <script>
-        const suits = ['♠', '♥', '♦', '♣'];
-        const ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-        const messages = {
-            '2': 'หาดูโอ้โดนด้วย',
-            '3': 'หาเพื่อน 2 คนโดนด้วย',
-            '4': 'เพื่อนฝั่งซ้ายโดน',
-            '5': 'ฮาเฮโดนทุกคน',
-            '6': 'เพื่อนฝั่งขวาโดน',
-            '7': 'ดวลปอดกับเพื่อน 1 คน',
-            '8': 'พักผ่อน',
-            '9': 'มินิเกม',
-            '10': 'เลอะ',
-            'J': 'จับหน้า',
-            'Q': 'เพื่อนไม่คบ',
-            'K': 'ทำตามกฏสั่ง',
-            'A': 'โดนคนเดียว'
-        };
+function roll(slotId,list,next,btn){
+  const slot=$(slotId),out=slot.querySelector('div');btn.disabled=true;slot.classList.add('spin');let n=0;
+  const t=setInterval(()=>{out.textContent=list[Math.floor(Math.random()*list.length)];if(++n>12){clearInterval(t);slot.classList.remove('spin');const v=next();out.textContent=v;btn.disabled=false;if(isLot(v))setTimeout(()=>openLot(v,false),500)}},60);
+}
+$('bMini').onclick=e=>roll('sMini',minigames,nextMini,e.target);
+$('bK').onclick=e=>roll('sK',kActs,nextK,e.target);
 
-        const minigames = [
-            'คำต่อท้าย 2 พยางค์',
-            'จับฉลากทายระดับความ เศร้า',
-            'จับฉลากทายระดับความ โกรธ',
-            'จับฉลากทายระดับความ ดีใจ',
-            'จับฉลากทายระดับความ กลัว',
-            'จับฉลากทายระดับความ หิว',
-            'จับฉลากทายระดับความ ง่วง',
-            'จำคำคนข้างหน้าหมวด สัตว์',
-            'จำคำคนข้างหน้าหมวด สิ่งของในห้อง',
-            'จำคำคนข้างหน้าหมวด ผลไม้',
-            'จำคำคนข้างหน้าหมวด ห้องครัว',
-            'จำคำคนข้างหน้าหมวด ขนมไทย',
-            'จำคำคนข้างหน้าหมวด สี',
-            'จำคำคนข้างหน้าหมวด ภาษาเทพ',
-            'จำคำคนข้างหน้าหมวด คำอุทาน',
-            'จำท่ารวม Step แค่ครึ่งบน',
-            'เลขท้ายบัตรประชาชน 2 ตัว',
-            'ร้องเพลงที่มีคำว่า "เธอ"',
-            'ร้องเพลงที่มี "ตัวเลข"',
-            'ร้องเพลงที่มี "สัตว์"',
-            'คิดว่าฉันพูด จริง หรือ โกหก',
-            'จังหวัดที่ลงท้ายด้วยคำว่า "บุรี"',
-            'อายุมากสุดโดน',
-            'อายุน้อยสุดโดน',
-            'มากสุดน้อย น้อยสุดโดน',
-            'ร้องเพลงเกี่ยวกับอาชีพ',
-            'ร้องเพลงที่มีคำว่า "ตก"',
-            'ร้องเพลงที่มีคำว่า "รัก"',
-            'อย่าหันตามฉัน',
-            'เกม ABC',
-            'เกมชักมือนับเลข',
-            'ห้ามหัวเราะ',
-            'ร้องเพลงคำลงท้าย',
-            'บอกชื่อสัตว์ที่มี ปีก',
-            'ต่อจังหวัด',
-            'บอกชื่อผีไทย',
-        ];
-
-        const specialKActions = [
-            'ทำท่ากายบริหาร',
-            'เต้นเรื่อยๆ',
-            'ภาษาเทพ',
-            'ร้องเพลงตลอดเวลา',
-            'ใครถามให้ทำหน้าตลก',
-            'ใช้เสียงสูง',
-            'เลียนแบบเสียงสัตว์',
-            'ทำท่าซูเปอร์ฮีโร่',
-            'ยกมือไหว้ตลอดพร้อมพูดเพราะๆด้วยความเคารพ',
-            'ฝั่งขวาเป็น K แทนให้สุ่มใหม่',
-            'โยกไหล่ตลอดเวลา',
-            'เป็นบัดดี้ชั่วคราว',
-            'ทำหน้าเศร้าตลอด',
-            'ให้ตอบทุกคำถามมีตัวเลขในนั้น',
-            'ยิ้มตลอดเวลา',
-            'บิดเอว บิดตูดไปมา',
-            'เต้นท่า Gamnamstyle',
-            'เมื่อใครโดน A ให้โดนเป็นเพื่อนเขา',
-            'ทำท่าฮิปฮอป Gangster'
-        ];
-
-
-
-        let deck = [];
-        let cardDrawnCount = 0;
-
-        function createDeck() {
-            deck = [];
-            for (let suit of suits) {
-                for (let rank of ranks) {
-                    deck.push({ rank, suit });
-                }
-            }
-            shuffle(deck);
-        }
-
-        function shuffle(array) {
-            for (let i = array.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [array[i], array[j]] = [array[j], array[i]];
-            }
-        }
-
-        function drawCard() {
-            const cardElement = document.getElementById('card');
-            const cardValueElement = document.getElementById('cardValue');
-            const cardMessageElement = document.getElementById('cardMessage');
-            const cardCountElement = document.getElementById('cardCount');
-            const drawButton = document.getElementById('drawButton');
-            const minigamePaper = document.getElementById('minigamePaper'); // กระดาษมินิเกม
-
-            cardElement.classList.remove('show');
-            minigamePaper.style.display = 'none'; // ซ่อนกระดาษทุกครั้งที่จั่วการ์ดใหม่
-
-            if (deck.length === 0) {
-                cardValueElement.textContent = "จบเกม!";
-                cardMessageElement.textContent = "";
-                drawButton.textContent = "เริ่มใหม่";
-                drawButton.setAttribute("onclick", "startNewGame()");
-                return;
-            }
-
-            const card = deck.pop();
-            cardDrawnCount++;
-            cardCountElement.textContent = `${cardDrawnCount}/52`;
-
-            setTimeout(() => {
-                cardValueElement.textContent = `${card.rank}${card.suit}`;
-                cardMessageElement.textContent = messages[card.rank] || "";
-                cardElement.classList.add('show');
-
-                // ถ้าสุ่มได้ไพ่ 9 ให้แสดงกระดาษมินิเกม
-                if (card.rank === '9') {
-                    const randomMinigame = minigames[Math.floor(Math.random() * minigames.length)];
-                    minigamePaper.textContent = `${randomMinigame}`;
-                    minigamePaper.style.display = 'block'; // แสดงกระดาษมินิเกม
-                }
-
-                // ถ้าสุ่มได้ไพ่ K ให้สุ่มข้อความจาก specialKActions
-                if (card.rank === 'K') {
-                    const randomAction = specialKActions[Math.floor(Math.random() * specialKActions.length)];
-                    cardMessageElement.textContent = randomAction;
-                }
-            }, 250);
-        }
-
-        function startNewGame() {
-            createDeck();
-            cardDrawnCount = 0;
-            document.getElementById('cardValue').textContent = "Press Draw to Start";
-            document.getElementById('cardMessage').textContent = "";
-            document.getElementById('cardCount').textContent = "เกมการ์ดโอฮาน่า";
-            document.getElementById('drawButton').textContent = "จั่วการ์ด";
-            document.getElementById('drawButton').setAttribute("onclick", "drawCard()");
-            document.getElementById('minigamePaper').style.display = 'none'; // ซ่อนกระดาษมินิเกมเมื่อเริ่มใหม่
-            const cardElement = document.getElementById('card');
-            cardElement.classList.remove('show');
-        }
-
-        createDeck();
-    </script>
-
-
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button,.view').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.v).classList.add('on');
+});
+// settings
+const opt={count:true,hist:true};try{Object.assign(opt,JSON.parse(localStorage.getItem('ohanaOpt')||'{}'))}catch(e){}
+function applyOpt(){$('optCount').checked=opt.count;$('optHist').checked=opt.hist;$('meterBox').style.display=opt.count?'flex':'none';$('hist').style.display=opt.hist?'':'none';try{localStorage.setItem('ohanaOpt',JSON.stringify(opt))}catch(e){}}
+$('optCount').onchange=e=>{opt.count=e.target.checked;applyOpt()};
+$('optHist').onchange=e=>{opt.hist=e.target.checked;applyOpt()};
+applyOpt();
+// number lottery
+const isLot=s=>s.startsWith('จับฉลากทายระดับความ');
+let lotPool=[],lotCur=null,lotHid=false;
+const fill=()=>Array.from({length:10},(_,i)=>i+1);
+function openLot(name,fromDeck){lotPool=fill();lotCur=null;lotHid=false;$('lotTitle').textContent=name.replace('จับฉลากทายระดับความ','ระดับความ').trim();renderLot();$('lot').classList.add('on');$('lotDraw').focus()}
+function closeLot(){$('lot').classList.remove('on')}
+function renderLot(){const tk=$('tk');tk.textContent=lotCur??'';tk.classList.toggle('out',lotCur!=null);tk.classList.toggle('hid',lotHid);$('lotLeft').textContent='เลข 1–10 ใส่คืนกล่องทุกครั้ง สุ่มซ้ำได้';$('lotEye').disabled=lotCur==null;$('lotEye').textContent=lotHid?'แสดงเลข':'ซ่อนเลข'}
+$('lotDraw').onclick=()=>{lotCur=null;renderLot();const b=$('box');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('lotDraw').disabled=true;setTimeout(()=>{lotCur=1+Math.floor(Math.random()*10);lotHid=false;$('lotDraw').disabled=false;renderLot()},500)};
+$('lotEye').onclick=$('tk').onclick=()=>{if(lotCur==null)return;lotHid=!lotHid;renderLot()};
+$('lotClose').onclick=closeLot;
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&$('deck').classList.contains('on')&&!$('lot').classList.contains('on')){e.preventDefault();draw()}});
+newDeck();
+</script>
 </body>
-
 </html>
