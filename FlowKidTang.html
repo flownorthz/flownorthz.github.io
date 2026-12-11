@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FlowKidTang – โฟลว์คิดตังค์</title>
-<meta name="claude:search" content="FlowKidTang (โฟลว์คิดตังค์) เป็นเว็บแอปหารค่าอาหารและค่าใช้จ่ายกับเพื่อน เพิ่มรายชื่อและรายการอาหาร คำนวณยอดโอน และแสดงช่องทางรับเงินพร้อม QR ได้ ธีมดำส้ม คล้ายแอปหารบิลอย่าง Splitwise">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
 <style>
 :root{--bg:#0F0F12;--card:#18181B;--line:#2A2A30;--or:#FF6B00;--or2:#F97316;--tx:#F4F4F5;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -39,19 +39,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
 </style>
 </head>
 <body>
-<div id="intro">
-  <div class="printer">
-    <div class="slot"></div>
-    <div class="feed"><div class="paper">
-      <div class="kn text-3xl font-bold">FlowKidTang</div>
-      <div class="kn text-lg" style="color:#EA580C">โฟลว์คิดตังค์</div>
-      <div class="rule"></div>
-      <div class="text-sm">หารบิลง่าย ๆ ไม่ต้องคิดเอง</div>
-      <div class="rule"></div>
-      <div class="kn font-semibold">Made By Overflow</div>
-    </div></div>
-  </div>
-</div>
+<div id="intro"><div class="printer"><div class="slot"></div><div class="feed"><div class="paper">
+  <div class="kn text-3xl font-bold">FlowKidTang</div>
+  <div class="kn text-lg" style="color:#EA580C">โฟลว์คิดตังค์</div>
+  <div class="rule"></div><div class="text-sm">หารบิลง่าย ๆ ไม่ต้องคิดเอง</div><div class="rule"></div>
+  <div class="kn font-semibold">Made By Overflow</div>
+</div></div></div></div>
 <header class="sticky z-30" style="top:env(safe-area-inset-top,0px);background:rgba(15,15,18,.95);border-bottom:1px solid var(--line)">
   <div class="wrap flex items-center justify-between" style="padding-top:.7rem;padding-bottom:.7rem">
     <div class="flex items-center gap-2">
@@ -64,7 +57,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
 
 <main class="wrap space-y-4 pb-24">
   <div id="vbanner" class="card p-3 text-sm hidden" style="border-color:var(--or)"></div>
-
   <section class="card p-4">
     <div class="flex items-center justify-between mb-3">
       <h2 class="kn font-semibold text-lg flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 or"></i>รายชื่อเพื่อน</h2>
@@ -76,7 +68,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
     </div>
     <div id="friends" class="flex flex-wrap gap-2 mt-3"></div>
   </section>
-
   <section class="card p-4 edit">
     <h2 class="kn font-semibold text-lg mb-3 flex items-center gap-2"><i data-lucide="wallet" class="w-5 h-5 or"></i>คนออกเงินให้ก่อน</h2>
     <input id="payer" class="inp" placeholder="ชื่อคนที่จ่ายไปก่อน" autocomplete="off" maxlength="30">
@@ -91,7 +82,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
       <input id="qrfile" type="file" accept="image/*" class="hidden">
     </div>
   </section>
-
   <section class="card p-4">
     <div class="flex items-center justify-between mb-3">
       <h2 class="kn font-semibold text-lg flex items-center gap-2"><i data-lucide="utensils" class="w-5 h-5 or"></i>รายการอาหาร</h2>
@@ -104,69 +94,51 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
     </div>
     <div id="items" class="space-y-3 mt-4"></div>
   </section>
-
   <button class="btn w-full text-lg kn py-3 edit" data-a="calc"><i data-lucide="calculator" class="w-5 h-5"></i>คำนวณสรุปยอด (Calculate)</button>
   <section id="result" class="space-y-3"></section>
   <footer class="text-center text-sm text-zinc-500 pt-4">Made By Overflow</footer>
 </main>
-
 <div id="toasts" class="fixed right-3 z-[60] space-y-2" style="top:calc(env(safe-area-inset-top,0px) + 4.5rem)"></div>
 <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background:rgba(0,0,0,.7)"><div id="mbox" class="card p-5 w-full max-w-sm max-h-full overflow-auto"></div></div>
 
 <script>
-const ICONS={
-'share-2':'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>',
-'eye':'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
-'receipt':'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
-'trash-2':'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
-'wallet':'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
-'users':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
-'user-plus':'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>',
-'utensils':'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
-'plus':'<path d="M5 12h14"/><path d="M12 5v14"/>',
-'calculator':'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8"/><path d="M16 14v4"/><path d="M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M8 18h.01M12 18h.01"/>',
-'crown':'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
-'x':'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-'pencil':'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
-'alert-triangle':'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
-'alert-circle':'<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
-'check-circle-2':'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
-'upload':'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
-'download':'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
-'copy':'<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'};
-const lucide={createIcons(){document.querySelectorAll('i[data-lucide]').forEach(el=>{
-  const p=ICONS[el.dataset.lucide];if(!p)return;
-  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');
-  s.setAttribute('stroke-width','2');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');
-  s.setAttribute('class',el.className+' inline-block shrink-0');s.setAttribute('aria-hidden','true');s.innerHTML=p;
-  el.replaceWith(s);});}};
+// ใส่ URL ของ Firebase Realtime Database ตรงนี้
+const DB_URL='';
+const SITE='https://flownorthz.github.io/FlowKidTang.html';
+
 const $=id=>document.getElementById(id);
+const icons=()=>window.lucide&&lucide.createIcons();
 (()=>{const i=$('intro');i.addEventListener('click',()=>i.classList.add('skip'));i.addEventListener('animationend',e=>{if(e.target===i)i.remove()})})();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const KEY='flowkidtang.v1';
 const empty=()=>({payer:'',friends:[],items:[],pay:{},calculated:false});
-let S=empty();
+let S=empty(),VIEW=false,syncT=null;
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.friends))S=Object.assign(S,d)}catch(e){}
-const BASE='https://claude.ai/artifact/HUNMCWKEnS4wH7oFF9iK1e';
-let VIEW=false,DB=null,DL=null,ready=false,syncT=null;
-const hid=()=>location.hash.replace('#','').replace(/[^a-z0-9]/gi,'');
+const isCode=c=>/^c-\d{7}$/.test(c||'');
+const api=id=>`${DB_URL.replace(/\/$/,'')}/bills/${id}.json`;
+const link=()=>SITE+'#'+S.shareId;
 const pay=()=>{const p=S.pay[S.payer]||{};return{bank:p.bank||'',acct:p.acct||'',qr:/^data:image\//.test(p.qr||'')?p.qr:''}};
 const setPay=(k,v)=>{S.pay[S.payer]={...S.pay[S.payer],[k]:v}};
-const payload=()=>({payer:S.payer,friends:S.friends,items:S.items,pay:pay(),updated:Date.now()});
-function sync(){if(VIEW||!ready||!S.shareId||!DB)return;clearTimeout(syncT);syncT=setTimeout(()=>{DB.doc('bills/'+S.shareId).set(payload()).catch(()=>toast('อัปเดตบิลที่แชร์ไม่สำเร็จ','err'))},600)}
-const save=()=>{if(VIEW)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sync()};
-
+async function put(){
+  const r=await fetch(api(S.shareId),{method:'PUT',body:JSON.stringify({payer:S.payer,friends:S.friends,items:S.items,pay:pay(),updated:Date.now()})});
+  if(!r.ok)throw new Error(r.status);
+}
+function save(){
+  if(VIEW)return;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(!DB_URL||!isCode(S.shareId))return;
+  clearTimeout(syncT);syncT=setTimeout(()=>put().catch(()=>toast('อัปเดตบิลที่แชร์ไม่สำเร็จ','err')),600);
+}
 function toast(msg,type='ok'){
   const t=document.createElement('div');
   t.className='card px-4 py-2.5 text-sm flex items-center gap-2 shadow-lg';
   t.style.borderColor=type==='err'?'#ef4444':'#FF6B00';
-  t.innerHTML=`<i data-lucide="${type==='err'?'alert-circle':'check-circle-2'}" class="w-4 h-4 ${type==='err'?'text-red-400':'or'}"></i>${esc(msg)}`;
-  $('toasts').appendChild(t);lucide.createIcons();
+  t.innerHTML=`<i data-lucide="${type==='err'?'circle-alert':'circle-check'}" class="w-4 h-4 ${type==='err'?'text-red-400':'or'}"></i>${esc(msg)}`;
+  $('toasts').appendChild(t);icons();
   setTimeout(()=>t.remove(),2600);
 }
-function modal(html){$('mbox').innerHTML=html;$('modal').classList.replace('hidden','flex');lucide.createIcons()}
+function modal(html){$('mbox').innerHTML=html;$('modal').classList.replace('hidden','flex');icons()}
 function closeModal(){$('modal').classList.replace('flex','hidden')}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
@@ -203,19 +175,18 @@ function calc(){
   });
   return{per,un,total};
 }
+const order=per=>Object.keys(per).sort((a,b)=>(a===S.payer)-(b===S.payer)||per[b].total-per[a].total);
 function summaryText(){
   const {per,un,total}=calc(),p=pay();
   let t=`🧾 สรุปบิล FlowKidTang\n💰 ยอดรวม ${fmt(total)} บาท\n👑 คนออกเงินให้ก่อน: ${S.payer||'-'}\n\n`;
   order(per).forEach(n=>{
-    if(n===S.payer)t+=`👑 ${n} (ออกให้ก่อน) ส่วนของตัวเอง ${fmt(per[n].total)} บาท\n`;
-    else t+=`👤 ${n} โอน ${fmt(per[n].total)} บาท\n`;
+    t+=n===S.payer?`👑 ${n} (ออกให้ก่อน) ส่วนของตัวเอง ${fmt(per[n].total)} บาท\n`:`👤 ${n} โอน ${fmt(per[n].total)} บาท\n`;
   });
   if(un.length)t+=`\n⚠️ ยังไม่มีคนกิน: ${un.map(i=>i.name).join(', ')}\n`;
   if(p.bank||p.acct)t+=`\n🏦 ${[p.bank,p.acct].filter(Boolean).join(' ')}`;
   if(S.payer)t+=`\n💸 โอนมาที่ ${S.payer} ได้เลยนะ ขอบคุณจ้า 🙏`;
   return t;
 }
-const order=per=>Object.keys(per).sort((a,b)=>(a===S.payer)-(b===S.payer)||per[b].total-per[a].total);
 function copyText(t){
   const done='คัดลอกแล้ว';
   const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?done:'คัดลอกไม่สำเร็จ',ok?'ok':'err')};
@@ -239,12 +210,9 @@ function loadQR(file){
   };
   r.readAsDataURL(file);
 }
-async function saveQR(){
-  const url=pay().qr;if(!url)return;
-  const manual=()=>modal(`<p class="text-sm mb-3">กดค้างที่รูปเพื่อบันทึก หรือแคปหน้าจอ</p><img src="${esc(url)}" alt="QR รับเงิน" class="w-full rounded-lg"><button class="ghost w-full justify-center py-2.5 mt-3" data-a="close">ปิด</button>`);
-  if(!DL)return manual();
-  const bin=atob(url.split(',')[1]),u=Uint8Array.from(bin,c=>c.charCodeAt(0));
-  try{await DL.save({filename:'flowkidtang-qr.jpg',data:new Blob([u],{type:'image/jpeg'})})}catch(e){manual()}
+function saveQR(){
+  const a=document.createElement('a');a.href=pay().qr;a.download='flowkidtang-qr.jpg';
+  document.body.appendChild(a);a.click();a.remove();
 }
 function payBox(){
   const p=pay();
@@ -255,13 +223,28 @@ function payBox(){
     ${p.qr?`<img src="${esc(p.qr)}" alt="QR รับเงิน" class="mx-auto mt-3 rounded-lg w-full max-w-[260px]"><button class="ghost w-full justify-center py-2 mt-2" data-a="saveQR"><i data-lucide="download" class="w-4 h-4"></i>บันทึกภาพ</button>`:''}
   </div>`;
 }
+async function share(){
+  if(!DB_URL)return toast('ยังไม่ได้ใส่ DB_URL ในโค้ด','err');
+  try{
+    if(!isCode(S.shareId)){
+      let id,used;
+      do{id='c-'+Math.floor(1000000+Math.random()*9000000);
+        const r=await fetch(api(id));if(!r.ok)throw new Error(r.status);used=await r.json();
+      }while(used);
+      S.shareId=id;
+    }
+    await put();
+  }catch(e){return toast('แชร์ไม่สำเร็จ ลองใหม่อีกครั้ง','err')}
+  save();
+  modal(`<h3 class="kn text-lg font-semibold mb-1">ลิงก์แชร์บิล</h3><p class="text-sm text-zinc-400 mb-3">เพื่อนเปิดลิงก์แล้วดูบิลได้แบบอ่านอย่างเดียว</p><input class="inp" readonly value="${esc(link())}"><div class="flex gap-2 mt-4"><button class="ghost flex-1 justify-center py-2.5" data-a="close">ปิด</button><button class="btn flex-1" data-a="copyLink"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกลิงก์</button></div>`);
+}
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id,n=b.dataset.n;
   const it=S.items.find(i=>String(i.id)===id);
   if(a==='share')return share();
-  if(a==='copyLink')return copyText(BASE+'#'+S.shareId);
+  if(a==='copyLink')return copyText(link());
   if(a==='copyAcct')return copyText(pay().acct);
   if(a==='pickQR')return $('qrfile').click();
   if(a==='delQR'){setPay('qr','');render();return toast('ลบรูป QR แล้ว')}
@@ -295,13 +278,6 @@ document.addEventListener('click',e=>{
   }
   if(a==='copy')return copyText(summaryText());
 });
-async function share(){
-  if(!DB)return toast('แชร์ไม่ได้: ต้องเปิดหน้านี้ใน claude.ai และล็อกอินอยู่','err');
-  if(!S.shareId)S.shareId='b'+Math.random().toString(36).slice(2,10);
-  try{await DB.doc('bills/'+S.shareId).set(payload())}catch(e){return toast('แชร์ไม่สำเร็จ ลองใหม่อีกครั้ง','err')}
-  save();
-  modal(`<h3 class="kn text-lg font-semibold mb-1">ลิงก์แชร์บิล</h3><p class="text-sm text-zinc-400 mb-3">เพื่อนเปิดลิงก์แล้วจะเห็นรายการ ยอดหาร และช่องทางรับเงินแบบอ่านอย่างเดียว บิลจะอัปเดตตามที่คุณแก้อัตโนมัติ</p><input class="inp" readonly value="${esc(BASE+'#'+S.shareId)}"><p class="text-xs text-zinc-500 mt-2">เพื่อนต้องเข้าหน้านี้ได้ก่อน ใช้ปุ่ม Share ของ claude.ai เพื่อเชิญเพื่อน</p><div class="flex gap-2 mt-4"><button class="ghost flex-1 justify-center py-2.5" data-a="close">ปิด</button><button class="btn flex-1" data-a="copyLink"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกลิงก์</button></div>`);
-}
 $('payer').addEventListener('change',e=>setPayer(e.target.value));
 ['bank','acct'].forEach(k=>{
   $(k).addEventListener('input',e=>{setPay(k,e.target.value.trim());save()});
@@ -332,7 +308,7 @@ function render(){
       </div>
       <div class="flex flex-wrap gap-1.5 mt-2.5">${S.friends.map(f=>`<button class="chip ${it.eaters.includes(f)?'on':'off'}" data-a="eat" data-id="${esc(it.id)}" data-n="${esc(f)}" ${VIEW?'disabled':''}>${esc(f)}</button>`).join('')}</div>
       <div class="flex items-center justify-between mt-2.5 text-sm">
-        ${it.eaters.length?`<span class="text-zinc-300">คนละ <b class="or">${fmt(it.price/it.eaters.length)}</b> บาท (${it.eaters.length} คน)</span>`:'<span class="text-amber-400 flex items-center gap-1"><i data-lucide="alert-triangle" class="w-4 h-4"></i>ยังไม่ได้เลือกคนกิน</span>'}
+        ${it.eaters.length?`<span class="text-zinc-300">คนละ <b class="or">${fmt(it.price/it.eaters.length)}</b> บาท (${it.eaters.length} คน)</span>`:'<span class="text-amber-400 flex items-center gap-1"><i data-lucide="triangle-alert" class="w-4 h-4"></i>ยังไม่ได้เลือกคนกิน</span>'}
         ${S.friends.length&&!VIEW?`<button class="ghost" data-a="all" data-id="${esc(it.id)}">${all?'เอาออกทั้งหมด':'เลือกทุกคน'}</button>`:''}
       </div></div>`}).join(''):'<div class="text-center text-sm text-zinc-500 py-4">ยังไม่มีรายการ กรอกชื่อและราคาด้านบนเพื่อเพิ่ม</div>';
 
@@ -344,35 +320,33 @@ function render(){
       <div class="text-sm text-zinc-400">ยอดรวมทั้งบิล</div><div class="kn text-3xl font-bold or">${fmt(total)} <span class="text-base">บาท</span></div>
       <div class="mt-2 text-sm flex items-center gap-1.5"><i data-lucide="crown" class="w-4 h-4 or"></i>โอนให้: <b>${esc(S.payer||'ยังไม่ระบุ')}</b></div>
       ${payBox()}
-      ${un.length?`<div class="mt-3 rounded-lg p-2.5 text-sm text-amber-300" style="background:rgba(245,158,11,.12)"><i data-lucide="alert-triangle" class="w-4 h-4 inline"></i> ยังไม่มีคนกิน (ไม่นับในยอดหาร): ${un.map(i=>esc(i.name)+' '+fmt(i.price)).join(', ')}</div>`:''}
+      ${un.length?`<div class="mt-3 rounded-lg p-2.5 text-sm text-amber-300" style="background:rgba(245,158,11,.12)"><i data-lucide="triangle-alert" class="w-4 h-4 inline"></i> ยังไม่มีคนกิน (ไม่นับในยอดหาร): ${un.map(i=>esc(i.name)+' '+fmt(i.price)).join(', ')}</div>`:''}
       <button class="btn w-full mt-3" data-a="copy"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกสรุปส่งในแชท</button></div>`
     +order(per).map(n=>{const p=per[n],isP=n===S.payer;return `<div class="card p-4">
       <div class="flex items-center justify-between"><div class="font-semibold flex items-center gap-1.5">${isP?'<i data-lucide="crown" class="w-4 h-4 or"></i>':''}${esc(n)}</div>
       <div class="text-right"><div class="kn text-xl font-bold ${isP?'':'or'}">${fmt(p.total)} บาท</div><div class="text-xs text-zinc-400">${isP?'ออกเงินให้ก่อน (ส่วนของตัวเอง)':'ต้องโอนให้ '+esc(S.payer||'-')}</div></div></div>
       <div class="mt-2.5 pt-2.5 space-y-1 text-sm text-zinc-300" style="border-top:1px solid var(--line)">${p.lines.map(l=>`<div class="flex justify-between gap-2"><span>${esc(l.name)} <span class="text-zinc-500">หาร ${l.n} คน</span></span><span>${fmt(l.sh)}</span></div>`).join('')}</div></div>`}).join('');
   }
-  lucide.createIcons();
+  icons();
 }
-const banner=t=>{const b=$('vbanner');b.classList.remove('hidden');b.innerHTML='<span class="flex items-center gap-2"><i data-lucide="eye" class="w-4 h-4 or"></i>'+t+'</span>';lucide.createIcons()};
-(async function boot(){
-  const h=hid();
-  if(h&&h!==S.shareId){VIEW=true;S={...empty(),calculated:true};render();banner('กำลังโหลดบิลที่เพื่อนแชร์…')}
-  else render();
-  const use=async n=>{try{return window.claude?await claude.use(n):null}catch(e){return null}};
-  use('downloads').then(d=>DL=d);
-  DB=await use('db');
-  if(VIEW){
-    if(!DB)return banner('เปิดบิลที่แชร์ไม่ได้ ต้องเปิดใน claude.ai และล็อกอินอยู่');
-    const to=setTimeout(()=>banner('โหลดบิลไม่สำเร็จ ลองรีเฟรชหน้า'),10000);
-    DB.doc('bills/'+h).onSnapshot(snap=>{
-      clearTimeout(to);
-      if(!snap.exists)return banner('ไม่พบบิลนี้ หรือเจ้าของยังไม่ได้แชร์');
-      const d=snap.data(),payer=String(d.payer||'');
-      S={payer,friends:[...(d.friends||[])],items:(d.items||[]).map(i=>({...i,price:Number(i.price)||0,eaters:[...(i.eaters||[])]})),pay:{[payer]:d.pay||{}},calculated:true};
-      render();banner('กำลังดูบิลที่เพื่อนแชร์ (อ่านอย่างเดียว) อัปเดตอัตโนมัติ');
-    },()=>banner('โหลดบิลไม่สำเร็จ'));
-  }
-  ready=true;
+const banner=t=>{const b=$('vbanner');b.classList.remove('hidden');b.innerHTML='<span class="flex items-center gap-2"><i data-lucide="eye" class="w-4 h-4 or"></i>'+t+'</span>';icons()};
+window.addEventListener('hashchange',()=>location.reload());
+(function boot(){
+  const h=location.hash.slice(1);
+  if(!h||h===S.shareId)return render();
+  VIEW=true;S={...empty(),calculated:true};render();
+  if(!isCode(h)||!DB_URL)return banner('เปิดบิลนี้ไม่ได้');
+  banner('กำลังโหลดบิลที่เพื่อนแชร์…');
+  const es=new EventSource(api(h));
+  es.addEventListener('put',e=>{
+    const {path,data:d}=JSON.parse(e.data);
+    if(path!=='/')return;
+    if(!d)return banner('ไม่พบบิลนี้');
+    const payer=String(d.payer||'');
+    S={payer,friends:d.friends||[],items:(d.items||[]).map(i=>({...i,price:Number(i.price)||0,eaters:i.eaters||[]})),pay:{[payer]:d.pay||{}},calculated:true};
+    render();banner('กำลังดูบิลที่เพื่อนแชร์ (อ่านอย่างเดียว) อัปเดตอัตโนมัติ');
+  });
+  es.onerror=()=>banner('โหลดบิลไม่สำเร็จ ลองรีเฟรชหน้า');
 })();
 </script>
 </body>
