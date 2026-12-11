@@ -231,7 +231,7 @@ function summaryText(){
   });
   if(un.length)t+=`\n⚠️ ยังไม่มีคนกิน: ${un.map(i=>i.name).join(', ')}\n`;
   if(p.bank||p.acct)t+=`\n🏦 ${[p.bank,p.acct].filter(Boolean).join(' ')}`;
-  if(S.payer)t+=`\n💸 โอนมาที่ ${S.payer} ได้เลยนะ ขอบคุณจ้า 🙏`;
+  if(S.payer)t+=`\n💸 โอนมาที่ ${S.payer} ได้เลยนะ ขอบคุณ🙏`;
   return t;
 }
 function copyText(t){
@@ -239,23 +239,7 @@ function copyText(t){
   const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?done:'คัดลอกไม่สำเร็จ',ok?'ok':'err')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(done),fb);else fb();
 }
-function loadQR(file){
-  const r=new FileReader();
-  r.onerror=()=>toast('อ่านไฟล์ไม่สำเร็จ','err');
-  r.onload=()=>{const img=new Image();
-    img.onerror=()=>toast('ไฟล์นี้ไม่ใช่รูปภาพที่รองรับ','err');
-    img.onload=()=>{let max=1000,q=.92,url;
-      do{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
-        c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-        const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
-        url=c.toDataURL('image/jpeg',q);max*=.85;q=Math.max(.7,q-.04);
-      }while(url.length>150000&&max>300);
-      setPay('qr',url);render();toast('อัปโหลด QR แล้ว');
-    };
-    img.src=r.result;
-  };
-  r.readAsDataURL(file);
-}
+
 function saveQR(){
   const a=document.createElement('a');a.href=pay().qr;a.download='flowkidtang-qr.jpg';
   document.body.appendChild(a);a.click();a.remove();
@@ -346,7 +330,7 @@ function render(){
   $('payer').textContent=S.payer?'👑 '+S.payer:'';
   for(const [id,v] of [['bank',p.bank],['acct',p.acct]])if(document.activeElement!==$(id))$(id).value=v;
   $('qrbox').innerHTML=(p.qr?`<img src="${esc(p.qr)}" alt="ตัวอย่าง QR" class="w-20 h-20 object-contain rounded-lg bg-white">`:'')
-    +`<button class="ghost" data-a="pickQR"><i data-lucide="upload" class="w-4 h-4"></i>${p.qr?'เปลี่ยนรูป':'อัปโหลดรูป QR'}</button>`
+
     +(p.qr?'<button class="ghost" data-a="delQR"><i data-lucide="trash-2" class="w-4 h-4"></i>ลบ</button>':'');
   $('quick').innerHTML=S.friends.length?S.friends.map(f=>`<button class="chip ${f===S.payer?'on':''}" data-a="quick" data-n="${esc(f)}">${esc(f)}</button>`).join(''):'<span class="text-sm text-zinc-500">เพิ่มเพื่อนก่อน แล้วเลือกจากรายชื่อได้ที่นี่</span>';
   $('fcount').textContent=S.friends.length+' คนร่วมหาร';
