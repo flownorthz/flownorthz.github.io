@@ -70,8 +70,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
   </section>
   <section class="card p-4 edit">
     <h2 class="kn font-semibold text-lg mb-3 flex items-center gap-2"><i data-lucide="wallet" class="w-5 h-5 or"></i>คนออกเงินให้ก่อน</h2>
-    <input id="payer" class="inp" placeholder="ชื่อคนที่จ่ายไปก่อน" autocomplete="off" maxlength="30">
-    <div id="quick" class="flex flex-wrap gap-2 mt-3"></div>
+    <div id="quick" class="flex flex-wrap gap-2"></div>
+    <div id="payer" class="kn text-xl font-semibold mt-3" aria-live="polite"></div>
     <div class="mt-4 pt-3" style="border-top:1px solid var(--line)">
       <div class="text-sm text-zinc-400 mb-2">ช่องทางรับเงิน (ไม่บังคับ)</div>
       <div class="grid sm:grid-cols-2 gap-2">
@@ -278,7 +278,6 @@ document.addEventListener('click',e=>{
   }
   if(a==='copy')return copyText(summaryText());
 });
-$('payer').addEventListener('change',e=>setPayer(e.target.value));
 ['bank','acct'].forEach(k=>{
   $(k).addEventListener('input',e=>{setPay(k,e.target.value.trim());save()});
   $(k).addEventListener('change',()=>render());
@@ -291,7 +290,8 @@ $('iname').addEventListener('keydown',e=>{if(e.key==='Enter')$('iprice').focus()
 function render(){
   save();document.body.classList.toggle('viewer',VIEW);
   const p=pay();
-  for(const [id,v] of [['payer',S.payer],['bank',p.bank],['acct',p.acct]])if(document.activeElement!==$(id))$(id).value=v;
+  $('payer').textContent=S.payer?'👑 '+S.payer:'';
+  for(const [id,v] of [['bank',p.bank],['acct',p.acct]])if(document.activeElement!==$(id))$(id).value=v;
   $('qrbox').innerHTML=(p.qr?`<img src="${esc(p.qr)}" alt="ตัวอย่าง QR" class="w-20 h-20 object-contain rounded-lg bg-white">`:'')
     +`<button class="ghost" data-a="pickQR"><i data-lucide="upload" class="w-4 h-4"></i>${p.qr?'เปลี่ยนรูป':'อัปโหลดรูป QR'}</button>`
     +(p.qr?'<button class="ghost" data-a="delQR"><i data-lucide="trash-2" class="w-4 h-4"></i>ลบ</button>':'');
