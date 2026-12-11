@@ -46,12 +46,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
   <div class="kn font-semibold">Made By Overflow</div>
 </div></div></div></div>
 <header class="sticky z-30" style="top:env(safe-area-inset-top,0px);background:rgba(15,15,18,.95);border-bottom:1px solid var(--line)">
-  <div class="wrap flex items-center justify-between" style="padding-top:.7rem;padding-bottom:.7rem">
+  <div class="wrap flex items-center justify-between gap-2 flex-wrap" style="padding-top:.7rem;padding-bottom:.7rem">
     <div class="flex items-center gap-2">
       <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#FF6B00,#F97316)"><i data-lucide="receipt" class="w-5 h-5 text-white"></i></div>
       <div class="kn text-xl font-bold leading-none">Flow<span class="or">KidTang</span><div class="text-[11px] font-medium text-zinc-400 mt-0.5">โฟลว์คิดตังค์</div></div>
     </div>
-    <div class="flex gap-2 edit"><button class="ghost" data-a="share"><i data-lucide="share-2" class="w-4 h-4"></i>แชร์ลิงก์</button><button class="ghost" data-a="reset"><i data-lucide="trash-2" class="w-4 h-4"></i>ล้างบิล</button></div>
+    <div class="flex gap-2 flex-wrap edit">
+      <button class="ghost" data-a="shareHash"><i data-lucide="link" class="w-4 h-4"></i>แชร์</button>
+      <button class="ghost" data-a="reset"><i data-lucide="trash-2" class="w-4 h-4"></i>ล้างบิล</button>
+    </div>
   </div>
 </header>
 
@@ -75,8 +78,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
     <div class="mt-4 pt-3" style="border-top:1px solid var(--line)">
       <div class="text-sm text-zinc-400 mb-2">ช่องทางรับเงิน (ไม่บังคับ)</div>
       <div class="grid sm:grid-cols-2 gap-2">
-        <input id="bank" class="inp" placeholder="ชื่อธนาคาร / พร้อมเพย์" autocomplete="off" maxlength="40">
         <input id="acct" class="inp" inputmode="numeric" placeholder="เลขบัญชี" autocomplete="off" maxlength="30">
+        <input id="bank" class="inp" placeholder="ชื่อธนาคาร" autocomplete="off" maxlength="40">
+
       </div>
       <div id="qrbox" class="flex items-center gap-3 mt-3"></div>
       <input id="qrfile" type="file" accept="image/*" class="hidden">
@@ -104,7 +108,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
 <script>
 // ใส่ URL ของ Firebase Realtime Database ตรงนี้
 const DB_URL='';
-const SITE='https://flownorthz.github.io/FlowKidTang.html';
+const SITE=(/^https?:/.test(location.href)?location.href.split('#')[0]:'https://flownorthz.github.io/FlowKidTang.html');
 
 const $=id=>document.getElementById(id);
 const icons=()=>window.lucide&&lucide.createIcons();
@@ -120,6 +124,49 @@ const api=id=>`${DB_URL.replace(/\/$/,'')}/bills/${id}.json`;
 const link=()=>SITE+'#'+S.shareId;
 const pay=()=>{const p=S.pay[S.payer]||{};return{bank:p.bank||'',acct:p.acct||'',qr:/^data:image\//.test(p.qr||'')?p.qr:''}};
 const setPay=(k,v)=>{S.pay[S.payer]={...S.pay[S.payer],[k]:v}};
+
+// เข้ารหัสและถอดรหัสบิลลง URL Hash (#d-...) โดยตัดรูป QR ออกเพื่อลดความยาวลิงก์
+function encodeBillHash(){
+  const p=pay();
+  const payload={
+    p:S.payer||'',
+    f:S.friends||[],
+    i:(S.items||[]).map(it=>[it.name,Number(it.price)||0,it.eaters||[]]),
+    b:p.bank||'',
+    a:p.acct||''
+  };
+  const bytes=new TextEncoder().encode(JSON.stringify(payload));
+  let bin='';
+  for(let k=0;k<bytes.length;k++)bin+=String.fromCharCode(bytes[k]);
+  const b64=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return 'd-'+b64;
+}
+function decodeBillHash(h){
+  if(!h||!h.startsWith('d-'))return null;
+  try{
+    let b64=h.slice(2).replace(/-/g,'+').replace(/_/g,'/');
+    while(b64.length%4)b64+='=';
+    const bin=atob(b64);
+    const bytes=new Uint8Array(bin.length);
+    for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+    const d=JSON.parse(new TextDecoder().decode(bytes));
+    if(!d||!Array.isArray(d.f)||!Array.isArray(d.i))return null;
+    const payer=String(d.p||'');
+    return{
+      payer,
+      friends:d.f.map(String),
+      items:d.i.map((row,idx)=>({
+        id:'h_'+idx+'_'+Date.now(),
+        name:String(row[0]||''),
+        price:Number(row[1])||0,
+        eaters:Array.isArray(row[2])?row[2].map(String):[]
+      })),
+      pay:{[payer]:{bank:String(d.b||''),acct:String(d.a||''),qr:''}},
+      calculated:true
+    };
+  }catch(e){return null}
+}
+
 async function put(){
   const r=await fetch(api(S.shareId),{method:'PUT',body:JSON.stringify({payer:S.payer,friends:S.friends,items:S.items,pay:pay(),updated:Date.now()})});
   if(!r.ok)throw new Error(r.status);
@@ -192,7 +239,6 @@ function copyText(t){
   const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?done:'คัดลอกไม่สำเร็จ',ok?'ok':'err')};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(done),fb);else fb();
 }
-// ย่อรูป QR ให้เล็กพอสำหรับบิลที่แชร์
 function loadQR(file){
   const r=new FileReader();
   r.onerror=()=>toast('อ่านไฟล์ไม่สำเร็จ','err');
@@ -224,7 +270,7 @@ function payBox(){
   </div>`;
 }
 async function share(){
-  if(!DB_URL)return toast('ยังไม่ได้ใส่ DB_URL ในโค้ด','err');
+  if(!DB_URL)return toast('ยังไม่ได้ใส่ DB_URL ในโค้ด แนะนำกด "ลิงก์ในตัว" แทน','err');
   try{
     if(!isCode(S.shareId)){
       let id,used;
@@ -236,7 +282,12 @@ async function share(){
     await put();
   }catch(e){return toast('แชร์ไม่สำเร็จ ลองใหม่อีกครั้ง','err')}
   save();
-  modal(`<h3 class="kn text-lg font-semibold mb-1">ลิงก์แชร์บิล</h3><p class="text-sm text-zinc-400 mb-3">เพื่อนเปิดลิงก์แล้วดูบิลได้แบบอ่านอย่างเดียว</p><input class="inp" readonly value="${esc(link())}"><div class="flex gap-2 mt-4"><button class="ghost flex-1 justify-center py-2.5" data-a="close">ปิด</button><button class="btn flex-1" data-a="copyLink"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกลิงก์</button></div>`);
+  modal(`<h3 class="kn text-lg font-semibold mb-1">ลิงก์แชร์บิล (สด)</h3><p class="text-sm text-zinc-400 mb-3">เพื่อนเปิดลิงก์แล้วดูบิลแบบอ่านอย่างเดียวและอัปเดตสด</p><input class="inp" readonly value="${esc(link())}"><div class="flex gap-2 mt-4"><button class="ghost flex-1 justify-center py-2.5" data-a="close">ปิด</button><button class="btn flex-1" data-a="copyLink"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกลิงก์</button></div>`);
+}
+function shareHash(){
+  const u=SITE+'#'+encodeBillHash();
+  const hasQR=!!pay().qr;
+  modal(`<h3 class="kn text-lg font-semibold mb-1">ลิงก์ฝังข้อมูลบิล (#d-...)</h3><p class="text-sm text-zinc-400 mb-3">เปิดดูได้ทันทีโดยไม่ต้องใช้ฐานข้อมูล${hasQR?' (หมายเหตุ: ไม่รวมรูป QR เพื่อไม่ให้ลิงก์ยาวเกินไป)':''}</p><input id="hashOut" class="inp" readonly value="${esc(u)}"><div class="flex gap-2 mt-4"><button class="ghost flex-1 justify-center py-2.5" data-a="close">ปิด</button><button class="btn flex-1" data-a="copyHash"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกลิงก์</button></div>`);
 }
 
 document.addEventListener('click',e=>{
@@ -244,6 +295,8 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a,id=b.dataset.id,n=b.dataset.n;
   const it=S.items.find(i=>String(i.id)===id);
   if(a==='share')return share();
+  if(a==='shareHash')return shareHash();
+  if(a==='copyHash')return copyText($('hashOut')?$('hashOut').value:(SITE+'#'+encodeBillHash()));
   if(a==='copyLink')return copyText(link());
   if(a==='copyAcct')return copyText(pay().acct);
   if(a==='pickQR')return $('qrfile').click();
@@ -334,6 +387,13 @@ window.addEventListener('hashchange',()=>location.reload());
 (function boot(){
   const h=location.hash.slice(1);
   if(!h||h===S.shareId)return render();
+  const decoded=decodeBillHash(h);
+  if(decoded){
+    VIEW=true;
+    S={...empty(),...decoded,shareId:''};
+    render();
+    return banner('กำลังดูบิลจากลิงก์ที่เพื่อนแชร์ (อ่านอย่างเดียว)');
+  }
   VIEW=true;S={...empty(),calculated:true};render();
   if(!isCode(h)||!DB_URL)return banner('เปิดบิลนี้ไม่ได้');
   banner('กำลังโหลดบิลที่เพื่อนแชร์…');
