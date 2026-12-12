@@ -91,7 +91,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
   </section>
   <section class="card p-4">
     <div class="flex items-center justify-between mb-3">
-      <h2 class="kn font-semibold text-lg flex items-center gap-2"><i data-lucide="utensils" class="w-5 h-5 or"></i>รายการอาหาร</h2>
+      <h2 class="kn font-semibold text-lg flex items-center gap-2"><i data-lucide="utensils" class="w-5 h-5 or"></i>รายการ</h2>
       <span class="text-sm text-zinc-400">รวม <b id="itotal" class="or kn text-base"></b> บาท</span>
     </div>
     <div class="grid grid-cols-[1fr_6rem_auto] gap-2 edit">
@@ -255,7 +255,7 @@ function summaryText(){
     t+='\n';
   });
   if(!tx.length)t+='\n✅ ไม่มีใครต้องโอน\n';
-  if(un.length)t+=`\n⚠️ ยังไม่มีคนกิน: ${un.map(i=>i.name).join(', ')}\n`;
+  if(un.length)t+=`\n⚠️ ยังไม่มีคนร่วม: ${un.map(i=>i.name).join(', ')}\n`;
   return t+'\nขอบคุณ🙏';
 }
 function copyText(t){
@@ -342,12 +342,12 @@ document.addEventListener('click',e=>{
     if(!nm||!(pr>0))return toast('กรุณากรอกชื่อและราคาให้ถูกต้อง','err');
     it.name=nm;it.price=pr;closeModal();render();return toast('บันทึกการแก้ไขแล้ว');
   }
-  if(a==='reset')return modal(`<div class="text-center"><h3 class="kn text-lg font-semibold">ล้างบิลทั้งหมด?</h3><p class="text-sm text-zinc-400 mt-1">รายชื่อ รายการอาหาร และช่องทางรับเงินจะถูกลบ และกู้คืนไม่ได้</p></div>
+  if(a==='reset')return modal(`<div class="text-center"><h3 class="kn text-lg font-semibold">ล้างบิลทั้งหมด?</h3><p class="text-sm text-zinc-400 mt-1">รายชื่อ รายการ และช่องทางรับเงินจะถูกลบ และกู้คืนไม่ได้</p></div>
     <div class="flex gap-2 mt-5"><button class="ghost flex-1 justify-center py-2.5" data-a="close">ยกเลิก</button><button class="btn flex-1" style="background:#dc2626" data-a="doReset">ล้างบิล</button></div>`);
   if(a==='doReset'){S={...empty(),shareId:S.shareId};closeModal();render();return toast('ล้างบิลเรียบร้อย')}
   if(a==='close')return closeModal();
   if(a==='calc'){
-    if(!S.items.length)return toast('ยังไม่มีรายการอาหาร','err');
+    if(!S.items.length)return toast('ยังไม่มีรายการ','err');
     if(S.items.some(i=>!payerOf(i)))toast('บางรายการยังไม่ได้ระบุคนออกเงิน','err');
     S.calculated=true;render();$('result').scrollIntoView({behavior:'smooth'});return;
   }
@@ -376,19 +376,21 @@ function txHTML(){
     ${to?payBox(to):''}</div>`).join(''):'<div class="card p-4 text-sm">ไม่มีใครต้องโอน</div>');
 }
 function perHTML(){
-  const {per}=calc();
+  const {per,tx}=calc();
   return '<h2 class="kn font-semibold text-lg pt-1">รายละเอียดแต่ละคน</h2>'
   +Object.keys(per).map(n=>{const p=per[n],v=Math.round((p.paid-p.total)*100)/100;return `<div class="card p-4">
     <div class="flex justify-between gap-2"><b>${esc(who(n))}</b><span class="kn or">${v<0?'ต้องโอน '+fmt(-v):v>0?'ได้คืน '+fmt(v):'ไม่ต้องโอน'}</span></div>
-    <div class="text-xs text-zinc-400 mt-1">ส่วนที่กิน ${fmt(p.total)} บาท, ออกเงินไป ${fmt(p.paid)} บาท</div>
+    <div class="text-xs text-zinc-400 mt-1">ส่วนที่ต้องจ่าย ${fmt(p.total)} บาท, ออกเงินไป ${fmt(p.paid)} บาท</div>
+    ${(()=>{const o=tx.filter(x=>x.from===n),i=tx.filter(x=>x.to===n);if(!o.length&&!i.length)return'';
+      return `<div class="mt-2.5 pt-2.5 space-y-1 text-sm" style="border-top:1px solid var(--line)">${o.map(x=>`<div class="flex justify-between gap-2"><span class="flex items-center gap-1.5"><i data-lucide="arrow-up-right" class="w-4 h-4 text-red-400"></i>ต้องโอนให้ ${esc(who(x.to))}</span><b class="kn text-red-400">${fmt(x.amt)} บาท</b></div>`).join('')}${i.map(x=>`<div class="flex justify-between gap-2"><span class="flex items-center gap-1.5"><i data-lucide="arrow-down-left" class="w-4 h-4 text-green-400"></i>ได้คืนจาก ${esc(who(x.from))}</span><b class="kn text-green-400">${fmt(x.amt)} บาท</b></div>`).join('')}</div>`})()}
     <div class="mt-2.5 pt-2.5 space-y-1 text-sm text-zinc-300" style="border-top:1px solid var(--line)">${p.lines.map(l=>`<div class="flex justify-between gap-2"><span>${esc(l.name)} <span class="text-zinc-500">หาร ${l.n} คน (${esc(who(l.by))} ออก)</span></span><span>${fmt(l.sh)}</span></div>`).join('')}</div></div>`}).join('');
 }
 function allItemsHTML(){
   const {un,total}=calc();
   return `<div class="card p-4">
-    ${S.items.map((it,k)=>`<div class="row" ${k?'':'style="border-top:0"'}><div>${esc(it.name)}<small>${esc(who(payerOf(it)))} ออก, ${it.eaters.length?'กิน: '+esc(it.eaters.join(', ')):'ยังไม่มีคนกิน'}</small></div><span class="shrink-0">${fmt(it.price)}</span></div>`).join('')}
+    ${S.items.map((it,k)=>`<div class="row" ${k?'':'style="border-top:0"'}><div>${esc(it.name)}<small>${esc(who(payerOf(it)))} ออก, ${it.eaters.length?'ร่วมหาร: '+esc(it.eaters.join(', ')):'ยังไม่มีคนร่วม'}</small></div><span class="shrink-0">${fmt(it.price)}</span></div>`).join('')}
     <div class="tot kn text-xl"><span>ยอดรวม</span><span class="or">${fmt(total)} บาท</span></div>
-    ${un.length?'<div class="text-xs text-amber-300 mt-1">รายการที่ยังไม่มีคนกินไม่ถูกนำมาหาร</div>':''}</div>`;
+    ${un.length?'<div class="text-xs text-amber-300 mt-1">รายการที่ยังไม่มีคนร่วมไม่ถูกนำมาหาร</div>':''}</div>`;
 }
 // รายละเอียดของคนที่เลือก: จ่ายอะไร / ไม่ได้จ่ายอะไร / หักล้างอะไร
 function meDetailHTML(){
@@ -402,16 +404,16 @@ function meDetailHTML(){
   const selfSum=self.reduce((s,it)=>s+it.price/it.eaters.length,0);
   const rows=(a,f)=>a.length?a.map(f).join(''):'<div class="row text-zinc-500">ไม่มี</div>';
   const blk=(c,ic,t,sum,body)=>`<div class="card p-4 blk" style="--c:${c}"><h3><span class="flex items-center gap-2"><i data-lucide="${ic}" class="w-4 h-4" style="color:${c}"></i>${t}</span>${sum==null?'':`<span class="kn" style="color:${c}">${fmt(sum)} บาท</span>`}</h3>${body}</div>`;
-  return blk('#F97316','utensils','อาหารที่กิน (ส่วนที่ต้องจ่าย)',p.total,
+  return blk('#F97316','utensils','รายการที่ร่วมหาร (ส่วนที่ต้องจ่าย)',p.total,
       rows(ate,it=>`<div class="row"><div>${esc(it.name)}<small>ราคา ${fmt(it.price)} หาร ${it.eaters.length} คน · ${esc(who(payerOf(it)))} ออกให้</small></div><span>${fmt(it.price/it.eaters.length)}</span></div>`))
     +blk('#22C55E','wallet','ที่ออกเงินไปก่อน',p.paid,
-      rows(paidIt,it=>`<div class="row"><div>${esc(it.name)}<small>${it.eaters.length} คนกิน</small></div><span>${fmt(it.price)}</span></div>`))
-    +blk('#71717A','ban','ที่ไม่ได้กิน (ไม่ต้องจ่าย)',null,
+      rows(paidIt,it=>`<div class="row"><div>${esc(it.name)}<small>${it.eaters.length} คนร่วม</small></div><span>${fmt(it.price)}</span></div>`))
+    +blk('#71717A','ban','ที่ไม่ได้ร่วม (ไม่ต้องจ่าย)',null,
       rows(notAte,it=>`<div class="row"><div>${esc(it.name)}<small>${esc(who(payerOf(it)))} ออก</small></div><span class="text-zinc-500">${fmt(it.price)}</span></div>`))
     +blk('#38BDF8','scale','หักลบกัน',null,
-      `<div class="row"><div>กินเอง + ออกเงินเอง หักล้างกันแล้ว<small>${self.length?esc(self.map(i=>i.name).join(', ')):'ไม่มีรายการ'}</small></div><span>${fmt(selfSum)}</span></div>
+      `<div class="row"><div>ร่วมหารเอง + ออกเงินเอง หักล้างกันแล้ว<small>${self.length?esc(self.map(i=>i.name).join(', ')):'ไม่มีรายการ'}</small></div><span>${fmt(selfSum)}</span></div>
        <div class="row"><span>ออกเงินไป</span><span>${fmt(p.paid)}</span></div>
-       <div class="row"><span>หัก ส่วนที่กิน</span><span>− ${fmt(p.total)}</span></div>
+       <div class="row"><span>หัก ส่วนที่ต้องจ่าย</span><span>− ${fmt(p.total)}</span></div>
        <div class="tot"><span>${v<0?'ต้องโอนเพิ่ม':v>0?'ได้รับคืน':'เท่ากันพอดี'}</span><span class="kn or">${fmt(Math.abs(v))} บาท</span></div>`);
 }
 
@@ -431,10 +433,10 @@ function render(){
         ${VIEW?'':`<div class="flex gap-1.5"><button class="ghost" data-a="editItem" data-id="${esc(it.id)}" aria-label="แก้ไข"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button class="ghost" data-a="delItem" data-id="${esc(it.id)}" aria-label="ลบ"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`}
       </div>
       ${VIEW?`<div class="text-sm text-zinc-400 mt-1">ออกเงินโดย ${esc(who(payerOf(it)))}</div>`:`<label class="flex items-center gap-2 mt-2 text-sm text-zinc-400"><span class="shrink-0">ใครออกเงิน</span><select class="inp text-sm" data-item="${esc(it.id)}"><option value="">คนหลัก${S.payer?' ('+esc(S.payer)+')':''}</option>${S.friends.map(f=>`<option value="${esc(f)}" ${it.payer===f?'selected':''}>${esc(f)}</option>`).join('')}</select></label>`}
-      <div class="text-xs text-zinc-500 mt-2.5">ใครกินบ้าง</div>
+      <div class="text-xs text-zinc-500 mt-2.5">ใครมีส่วนร่วมบ้าง</div>
       <div class="flex flex-wrap gap-1.5 mt-1">${S.friends.map(f=>`<button class="chip ${it.eaters.includes(f)?'on':'off'}" data-a="eat" data-id="${esc(it.id)}" data-n="${esc(f)}" ${VIEW?'disabled':''}>${esc(f)}</button>`).join('')}</div>
       <div class="flex items-center justify-between mt-2.5 text-sm">
-        ${it.eaters.length?`<span class="text-zinc-300">คนละ <b class="or">${fmt(it.price/it.eaters.length)}</b> บาท (${it.eaters.length} คน)</span>`:'<span class="text-amber-400 flex items-center gap-1"><i data-lucide="triangle-alert" class="w-4 h-4"></i>ยังไม่ได้เลือกคนกิน</span>'}
+        ${it.eaters.length?`<span class="text-zinc-300">คนละ <b class="or">${fmt(it.price/it.eaters.length)}</b> บาท (${it.eaters.length} คน)</span>`:'<span class="text-amber-400 flex items-center gap-1"><i data-lucide="triangle-alert" class="w-4 h-4"></i>ยังไม่ได้เลือกคนร่วม</span>'}
         ${S.friends.length&&!VIEW?`<button class="ghost" data-a="all" data-id="${esc(it.id)}">${all?'เอาออกทั้งหมด':'เลือกทุกคน'}</button>`:''}
       </div></div>`}).join(''):'<div class="text-center text-sm text-zinc-500 py-4">ยังไม่มีรายการ กรอกชื่อและราคาด้านบนเพื่อเพิ่ม</div>';
 
@@ -444,7 +446,7 @@ function render(){
     const {un,total}=calc();
     R.innerHTML=`<div class="card p-4" style="border-color:var(--or)">
       <div class="text-sm text-zinc-400">ยอดรวมทั้งบิล</div><div class="kn text-3xl font-bold or">${fmt(total)} <span class="text-base">บาท</span></div>
-      ${un.length?`<div class="mt-3 rounded-lg p-2.5 text-sm text-amber-300" style="background:rgba(245,158,11,.12)">ยังไม่มีคนกิน (ไม่นับในยอดหาร): ${un.map(i=>esc(i.name)+' '+fmt(i.price)).join(', ')}</div>`:''}
+      ${un.length?`<div class="mt-3 rounded-lg p-2.5 text-sm text-amber-300" style="background:rgba(245,158,11,.12)">ยังไม่มีคนร่วม (ไม่นับในยอดหาร): ${un.map(i=>esc(i.name)+' '+fmt(i.price)).join(', ')}</div>`:''}
       <button class="btn w-full mt-3" data-a="copy"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกสรุปส่งในแชท</button></div>`
     +txHTML()+perHTML();
   }
@@ -468,10 +470,10 @@ function renderMe(){
       ${out.map(x=>`<div class="mt-3 pt-3" ${line}><div class="flex justify-between gap-2"><b>โอนให้ ${esc(who(x.to))}</b><span class="kn text-xl or">${fmt(x.amt)} บาท</span></div>${x.to?payBox(x.to):''}</div>`).join('')}
       ${inc.map(x=>`<div class="flex justify-between gap-2 mt-2"><span>รอรับจาก ${esc(who(x.from))}</span><b>${fmt(x.amt)} บาท</b></div>`).join('')}
       ${!out.length&&!inc.length?'<div class="text-sm text-zinc-400 mt-1">ไม่ต้องโอนหรือรอรับจากใคร</div>':''}</div>`;
-    h+=secHd(null,'รายการอาหารทั้งหมด')+allItemsHTML();
+    h+=secHd(null,'รายการทั้งหมด')+allItemsHTML();
   }else{
     h+=perHTML();
-    h+=secHd(null,'รายการอาหารทั้งหมด')+allItemsHTML();
+    h+=secHd(null,'รายการทั้งหมด')+allItemsHTML();
   }
   box.innerHTML=h;
 }
