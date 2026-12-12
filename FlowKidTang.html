@@ -60,6 +60,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
 
 <main class="wrap space-y-4 pb-24">
   <div id="vbanner" class="card p-3 text-sm hidden" style="border-color:var(--or)"></div>
+  <div id="mebox" class="space-y-3"></div>
   <section class="card p-4">
     <div class="flex items-center justify-between mb-3">
       <h2 class="kn font-semibold text-lg flex items-center gap-2"><i data-lucide="users" class="w-5 h-5 or"></i>รายชื่อเพื่อน</h2>
@@ -72,17 +73,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
     <div id="friends" class="flex flex-wrap gap-2 mt-3"></div>
   </section>
   <section class="card p-4 edit">
-    <h2 class="kn font-semibold text-lg mb-3 flex items-center gap-2"><i data-lucide="wallet" class="w-5 h-5 or"></i>คนออกเงินให้ก่อน</h2>
+    <h2 class="kn font-semibold text-lg mb-3 flex items-center gap-2"><i data-lucide="wallet" class="w-5 h-5 or"></i>คนออกเงินให้ก่อน (คนหลัก)</h2>
     <div id="quick" class="flex flex-wrap gap-2"></div>
     <div id="payer" class="kn text-xl font-semibold mt-3" aria-live="polite"></div>
     <div class="mt-4 pt-3" style="border-top:1px solid var(--line)">
-      <div class="text-sm text-zinc-400 mb-2">ช่องทางรับเงิน (ไม่บังคับ)</div>
-      <div class="grid sm:grid-cols-2 gap-2">
-        <input id="acct" class="inp" inputmode="numeric" placeholder="เลขบัญชี" autocomplete="off" maxlength="30">
-        <input id="bank" class="inp" placeholder="ชื่อธนาคาร" autocomplete="off" maxlength="40">
-
-      </div>
-      <div id="qrbox" class="flex items-center gap-3 mt-3"></div>
+      <div class="text-sm text-zinc-400 mb-2">ช่องทางรับเงินของคนที่ออกเงิน (ไม่บังคับ)</div>
+      <div id="accts" class="space-y-3"></div>
       <input id="qrfile" type="file" accept="image/*" class="hidden">
     </div>
   </section>
@@ -122,8 +118,10 @@ try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.
 const isCode=c=>/^c-\d{7}$/.test(c||'');
 const api=id=>`${DB_URL.replace(/\/$/,'')}/bills/${id}.json`;
 const link=()=>SITE+'#'+S.shareId;
-const pay=()=>{const p=S.pay[S.payer]||{};return{bank:p.bank||'',acct:p.acct||'',qr:/^data:image\//.test(p.qr||'')?p.qr:''}};
-const setPay=(k,v)=>{S.pay[S.payer]={...S.pay[S.payer],[k]:v}};
+const pay=(n=S.payer)=>{const p=S.pay[n]||{};return{bank:p.bank||'',acct:p.acct||'',qr:/^data:image\//.test(p.qr||'')?p.qr:''}};
+const setPay=(n,k,v)=>{S.pay[n]={...S.pay[n],[k]:v}};
+const payerOf=it=>it.payer||S.payer||'';
+const payers=()=>[...new Set([S.payer,...S.items.map(payerOf)])].filter(Boolean);
 
 // เข้ารหัสและถอดรหัสบิลลง URL Hash (#d-...) โดยตัดรูป QR ออกเพื่อลดความยาวลิงก์
 function encodeBillHash(){
@@ -131,7 +129,8 @@ function encodeBillHash(){
   const payload={
     p:S.payer||'',
     f:S.friends||[],
-    i:(S.items||[]).map(it=>[it.name,Number(it.price)||0,it.eaters||[]]),
+    i:(S.items||[]).map(it=>[it.name,Number(it.price)||0,it.eaters||[],it.payer||'']),
+    m:payers().map(n=>[n,pay(n).bank,pay(n).acct]),
     b:p.bank||'',
     a:p.acct||''
   };
@@ -159,16 +158,17 @@ function decodeBillHash(h){
         id:'h_'+idx+'_'+Date.now(),
         name:String(row[0]||''),
         price:Number(row[1])||0,
-        eaters:Array.isArray(row[2])?row[2].map(String):[]
+        eaters:Array.isArray(row[2])?row[2].map(String):[],
+        payer:String(row[3]||'')
       })),
-      pay:{[payer]:{bank:String(d.b||''),acct:String(d.a||''),qr:''}},
+      pay:Object.fromEntries((Array.isArray(d.m)?d.m:[[payer,d.b,d.a]]).map(r=>[String(r[0]),{bank:String(r[1]||''),acct:String(r[2]||''),qr:''}])),
       calculated:true
     };
   }catch(e){return null}
 }
 
 async function put(){
-  const r=await fetch(api(S.shareId),{method:'PUT',body:JSON.stringify({payer:S.payer,friends:S.friends,items:S.items,pay:pay(),updated:Date.now()})});
+  const r=await fetch(api(S.shareId),{method:'PUT',body:JSON.stringify({payer:S.payer,friends:S.friends,items:S.items,pay:pay(),pays:payers().map(n=>[n,pay(n)]),updated:Date.now()})});
   if(!r.ok)throw new Error(r.status);
 }
 function save(){
@@ -214,25 +214,42 @@ function addItem(){
 }
 function calc(){
   const per={},un=[];let total=0;
+  const get=n=>per[n]||(per[n]={total:0,paid:0,lines:[]});
   S.items.forEach(it=>{
     total+=it.price;
     if(!it.eaters.length){un.push(it);return}
-    const sh=it.price/it.eaters.length;
-    it.eaters.forEach(n=>{(per[n]=per[n]||{total:0,lines:[]});per[n].total+=sh;per[n].lines.push({name:it.name,sh,n:it.eaters.length})});
+    const sh=it.price/it.eaters.length,by=payerOf(it);
+    get(by).paid+=it.price;
+    it.eaters.forEach(n=>{const p=get(n);p.total+=sh;p.lines.push({name:it.name,sh,n:it.eaters.length,by})});
   });
-  return{per,un,total};
+  // หักลบยอดกัน (หน่วยสตางค์) แล้วจับคู่ให้โอนน้อยครั้งที่สุด
+  const net=Object.keys(per).map(n=>({n,v:Math.round((per[n].paid-per[n].total)*100)}));
+  const debt=net.filter(x=>x.v<0).map(x=>({n:x.n,v:-x.v})).sort((a,b)=>b.v-a.v);
+  const cred=net.filter(x=>x.v>0).map(x=>({...x})).sort((a,b)=>b.v-a.v);
+  const tx=[];let i=0,j=0;
+  while(i<debt.length&&j<cred.length){
+    const m=Math.min(debt[i].v,cred[j].v);
+    tx.push({from:debt[i].n,to:cred[j].n,amt:m/100});
+    debt[i].v-=m;cred[j].v-=m;
+    if(!debt[i].v)i++;
+    if(!cred[j].v)j++;
+  }
+  return{per,un,total,tx};
 }
-const order=per=>Object.keys(per).sort((a,b)=>(a===S.payer)-(b===S.payer)||per[b].total-per[a].total);
+const who=n=>n||'ยังไม่ระบุคนออก';
 function summaryText(){
-  const {per,un,total}=calc(),p=pay();
-  let t=`🧾 สรุปบิล FlowKidTang\n💰 ยอดรวม ${fmt(total)} บาท\n👑 คนออกเงินให้ก่อน: ${S.payer||'-'}\n\n`;
-  order(per).forEach(n=>{
-    t+=n===S.payer?`👑 ${n} (ออกให้ก่อน) ส่วนของตัวเอง ${fmt(per[n].total)} บาท\n`:`👤 ${n} โอน ${fmt(per[n].total)} บาท\n`;
+  const {un,total,tx}=calc();
+  let t=`🧾 สรุปบิล FlowKidTang\n💰 ยอดรวม ${fmt(total)} บาท\n`;
+  [...new Set(tx.map(x=>x.to))].forEach(to=>{
+    const p=pay(to);
+    t+=`\n👑 โอนให้ ${who(to)}`;
+    if(p.bank||p.acct)t+=`\n🏦 ${[p.bank,p.acct].filter(Boolean).join(' ')}`;
+    tx.filter(x=>x.to===to).forEach(x=>t+=`\n👤 ${who(x.from)} โอน ${fmt(x.amt)} บาท`);
+    t+='\n';
   });
+  if(!tx.length)t+='\n✅ ไม่มีใครต้องโอน\n';
   if(un.length)t+=`\n⚠️ ยังไม่มีคนกิน: ${un.map(i=>i.name).join(', ')}\n`;
-  if(p.bank||p.acct)t+=`\n🏦 ${[p.bank,p.acct].filter(Boolean).join(' ')}`;
-  if(S.payer)t+=`\n💸 โอนมาที่ ${S.payer} ได้เลยนะ ขอบคุณ🙏`;
-  return t;
+  return t+'\nขอบคุณ🙏';
 }
 function copyText(t){
   const done='คัดลอกแล้ว';
@@ -240,18 +257,31 @@ function copyText(t){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(done),fb);else fb();
 }
 
-function saveQR(){
-  const a=document.createElement('a');a.href=pay().qr;a.download='flowkidtang-qr.jpg';
+function saveQR(n){
+  const a=document.createElement('a');a.href=pay(n).qr;a.download='flowkidtang-qr.jpg';
   document.body.appendChild(a);a.click();a.remove();
 }
-function payBox(){
-  const p=pay();
-  if(!p.bank&&!p.acct&&!p.qr)return'';
+function payBox(n){
+  const p=pay(n);
+  if(!p.bank&&!p.acct&&!p.qr)return'<div class="mt-2 text-sm text-zinc-500">ยังไม่ได้ใส่เลขบัญชี</div>';
   return `<div class="mt-3 rounded-xl p-3" style="background:var(--bg);border:1px solid var(--line)">
     ${p.bank?`<div class="text-sm text-zinc-400">${esc(p.bank)}</div>`:''}
-    ${p.acct?`<div class="flex items-center justify-between gap-2"><span class="kn text-2xl break-all">${esc(p.acct)}</span><button class="ghost shrink-0" data-a="copyAcct"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกเลข</button></div>`:''}
-    ${p.qr?`<img src="${esc(p.qr)}" alt="QR รับเงิน" class="mx-auto mt-3 rounded-lg w-full max-w-[260px]"><button class="ghost w-full justify-center py-2 mt-2" data-a="saveQR"><i data-lucide="download" class="w-4 h-4"></i>บันทึกภาพ</button>`:''}
+    ${p.acct?`<div class="flex items-center justify-between gap-2"><span class="kn text-2xl break-all">${esc(p.acct)}</span><button class="ghost shrink-0" data-a="copyAcct" data-n="${esc(n)}"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกเลข</button></div>`:''}
+    ${p.qr?`<img src="${esc(p.qr)}" alt="QR รับเงิน" class="mx-auto mt-3 rounded-lg w-full max-w-[260px]"><button class="ghost w-full justify-center py-2 mt-2" data-a="saveQR" data-n="${esc(n)}"><i data-lucide="download" class="w-4 h-4"></i>บันทึกภาพ</button>`:''}
   </div>`;
+}
+function renderAccts(){
+  const box=$('accts'),list=payers(),sig=JSON.stringify(list.map(n=>[n,!!pay(n).qr]));
+  if(box.dataset.sig!==sig){
+    box.dataset.sig=sig;
+    box.innerHTML=list.length?list.map(n=>`<div><div class="font-medium mb-1">${esc(n)}</div>
+      <div class="grid sm:grid-cols-2 gap-2">
+        <input class="inp" data-k="acct" data-n="${esc(n)}" inputmode="numeric" placeholder="เลขบัญชี" aria-label="เลขบัญชีของ ${esc(n)}" autocomplete="off" maxlength="30">
+        <input class="inp" data-k="bank" data-n="${esc(n)}" placeholder="ชื่อธนาคาร" aria-label="ธนาคารของ ${esc(n)}" autocomplete="off" maxlength="40">
+      </div>
+      ${pay(n).qr?`<div class="flex items-center gap-3 mt-2"><img src="${esc(pay(n).qr)}" alt="ตัวอย่าง QR" class="w-20 h-20 object-contain rounded-lg bg-white"><button class="ghost" data-a="delQR" data-n="${esc(n)}">ลบ QR</button></div>`:''}</div>`).join(''):'<div class="text-sm text-zinc-500">เลือกคนออกเงินก่อน</div>';
+  }
+  box.querySelectorAll('input').forEach(e=>{if(document.activeElement!==e)e.value=pay(e.dataset.n)[e.dataset.k]});
 }
 async function share(){
   if(!DB_URL)return toast('ยังไม่ได้ใส่ DB_URL ในโค้ด แนะนำกด "ลิงก์ในตัว" แทน','err');
@@ -282,15 +312,15 @@ document.addEventListener('click',e=>{
   if(a==='shareHash')return shareHash();
   if(a==='copyHash')return copyText($('hashOut')?$('hashOut').value:(SITE+'#'+encodeBillHash()));
   if(a==='copyLink')return copyText(link());
-  if(a==='copyAcct')return copyText(pay().acct);
+  if(a==='copyAcct')return copyText(pay(n).acct);
   if(a==='pickQR')return $('qrfile').click();
-  if(a==='delQR'){setPay('qr','');render();return toast('ลบรูป QR แล้ว')}
-  if(a==='saveQR')return saveQR();
+  if(a==='delQR'){setPay(n,'qr','');render();return toast('ลบรูป QR แล้ว')}
+  if(a==='saveQR')return saveQR(n);
   if(a==='addFriend')return addFriend();
   if(a==='addItem')return addItem();
   if(a==='quick')return setPayer(n);
   if(a==='delFriend'){
-    S.friends=S.friends.filter(f=>f!==n);S.items.forEach(i=>i.eaters=i.eaters.filter(f=>f!==n));
+    S.friends=S.friends.filter(f=>f!==n);S.items.forEach(i=>{i.eaters=i.eaters.filter(f=>f!==n);if(i.payer===n)i.payer=''});
     delete S.pay[n];if(S.payer===n)S.payer='';render();return toast('ลบ '+n+' แล้ว');
   }
   if(a==='eat'){it.eaters=it.eaters.includes(n)?it.eaters.filter(f=>f!==n):[...it.eaters,n];return render()}
@@ -310,28 +340,63 @@ document.addEventListener('click',e=>{
   if(a==='close')return closeModal();
   if(a==='calc'){
     if(!S.items.length)return toast('ยังไม่มีรายการอาหาร','err');
-    if(!S.payer)toast('ยังไม่ได้ระบุคนออกเงินให้ก่อน','err');
+    if(S.items.some(i=>!payerOf(i)))toast('บางรายการยังไม่ได้ระบุคนออกเงิน','err');
     S.calculated=true;render();$('result').scrollIntoView({behavior:'smooth'});return;
   }
   if(a==='copy')return copyText(summaryText());
+  if(a==='me'){ME=n;return render()}
 });
-['bank','acct'].forEach(k=>{
-  $(k).addEventListener('input',e=>{setPay(k,e.target.value.trim());save()});
-  $(k).addEventListener('change',()=>render());
+$('accts').addEventListener('input',e=>{const d=e.target.dataset;if(d.k){setPay(d.n,d.k,e.target.value.trim());save()}});
+$('accts').addEventListener('change',()=>render());
+document.addEventListener('change',e=>{
+  if(!e.target.matches('select[data-item]'))return;
+  const it=S.items.find(i=>String(i.id)===e.target.dataset.item);
+  if(it){it.payer=e.target.value;render()}
 });
 $('qrfile').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadQR(f);e.target.value=''});
 $('fname').addEventListener('keydown',e=>{if(e.key==='Enter')addFriend()});
 $('iprice').addEventListener('keydown',e=>{if(e.key==='Enter')addItem()});
 $('iname').addEventListener('keydown',e=>{if(e.key==='Enter')$('iprice').focus()});
 
+let ME='';
+function renderMe(){
+  const box=$('mebox');
+  if(!VIEW||!S.friends.length||!S.items.length){box.innerHTML='';return}
+  if(!S.friends.includes(ME))ME='';
+  let h=`<div class="card p-4" style="border-color:var(--or)"><h2 class="kn font-semibold text-lg mb-3">คุณคือใคร?</h2>
+    <div class="flex flex-wrap gap-2">${S.friends.map(f=>`<button class="chip ${f===ME?'on':''}" data-a="me" data-n="${esc(f)}" aria-pressed="${f===ME}">${esc(f)}</button>`).join('')}</div></div>`;
+  if(ME){
+    const owe=[],own=[],skip=[],back=[];
+    S.items.forEach(it=>{
+      if(!it.eaters.length){skip.push({it,why:'ยังไม่ได้เลือกคนกิน'});return}
+      const by=payerOf(it),sh=it.price/it.eaters.length,ate=it.eaters.includes(ME);
+      if(ate&&by!==ME)owe.push({it,v:sh,why:who(by)+' ออกให้ก่อน'});
+      if(ate&&by===ME)own.push({it,v:sh,why:'คุณออกเอง ไม่ต้องโอน'});
+      if(!ate)skip.push({it,why:'คุณไม่ได้กิน'});
+      if(by===ME)it.eaters.filter(n=>n!==ME).forEach(n=>back.push({it,v:sh,why:n+' ต้องคืนคุณ'}));
+    });
+    const sum=a=>a.reduce((t,x)=>t+x.v,0);
+    const net=Math.round((sum(back)-sum(owe))*100)/100;
+    const sec=(title,list,total)=>`<div class="card p-4"><div class="flex justify-between gap-2 font-semibold"><span>${title}</span>${total?`<span class="kn or">${fmt(sum(list))}</span>`:''}</div>
+      ${list.length?list.map(x=>`<div class="flex justify-between gap-2 mt-2 text-sm"><span>${esc(x.it.name)}<span class="block text-xs text-zinc-400">${esc(x.why)}${x.it.eaters.length?` (${fmt(x.it.price)} หาร ${x.it.eaters.length})`:''}</span></span><span>${x.v===undefined?'-':fmt(x.v)}</span></div>`).join(''):'<div class="text-sm text-zinc-500 mt-2">ไม่มีรายการ</div>'}</div>`;
+    const tx=calc().tx,pays=tx.filter(x=>x.from===ME),gets=tx.filter(x=>x.to===ME);
+    h+=sec('ต้องจ่าย',owe,true)
+      +sec('ไม่ต้องจ่าย',[...own,...skip])
+      +sec('เอามาหักล้าง (คนอื่นต้องคืนคุณ)',back,true)
+      +`<div class="card p-4" style="border-color:var(--or)"><div class="font-semibold mb-2">สรุปของ ${esc(ME)}</div>
+        <div class="flex justify-between text-sm"><span>ต้องจ่าย</span><span>${fmt(sum(owe))}</span></div>
+        <div class="flex justify-between text-sm"><span>หักล้างด้วยยอดที่ต้องได้คืน</span><span>${fmt(sum(back))}</span></div>
+        <div class="kn text-2xl font-bold or mt-2">${net<0?'คุณต้องโอน '+fmt(-net):net>0?'คุณจะได้คืน '+fmt(net):'หักกันพอดี ไม่ต้องโอน'}${net?' บาท':''}</div>
+        ${pays.map(x=>`<div class="mt-3 pt-3" style="border-top:1px solid var(--line)"><div>โอนให้ <b>${esc(who(x.to))}</b> ${fmt(x.amt)} บาท</div>${x.to?payBox(x.to):''}</div>`).join('')}
+        ${gets.map(x=>`<div class="mt-2">รอรับจาก <b>${esc(who(x.from))}</b> ${fmt(x.amt)} บาท</div>`).join('')}
+        ${pays.length||gets.length?'<div class="text-xs text-zinc-400 mt-3">คนที่โอนหากันจับคู่จากยอดหักลบของทั้งกลุ่ม เพื่อให้โอนน้อยครั้งที่สุด</div>':''}</div>`;
+  }
+  box.innerHTML=h;
+}
 function render(){
   save();document.body.classList.toggle('viewer',VIEW);
-  const p=pay();
   $('payer').textContent=S.payer?'👑 '+S.payer:'';
-  for(const [id,v] of [['bank',p.bank],['acct',p.acct]])if(document.activeElement!==$(id))$(id).value=v;
-  $('qrbox').innerHTML=(p.qr?`<img src="${esc(p.qr)}" alt="ตัวอย่าง QR" class="w-20 h-20 object-contain rounded-lg bg-white">`:'')
-
-    +(p.qr?'<button class="ghost" data-a="delQR"><i data-lucide="trash-2" class="w-4 h-4"></i>ลบ</button>':'');
+  renderAccts();
   $('quick').innerHTML=S.friends.length?S.friends.map(f=>`<button class="chip ${f===S.payer?'on':''}" data-a="quick" data-n="${esc(f)}">${esc(f)}</button>`).join(''):'<span class="text-sm text-zinc-500">เพิ่มเพื่อนก่อน แล้วเลือกจากรายชื่อได้ที่นี่</span>';
   $('fcount').textContent=S.friends.length+' คนร่วมหาร';
   $('friends').innerHTML=S.friends.length?S.friends.map(f=>`<span class="chip ${f===S.payer?'on':''}">${f===S.payer?'<i data-lucide="crown" class="w-3.5 h-3.5"></i>':''}${esc(f)}${VIEW?'':`<button data-a="delFriend" data-n="${esc(f)}" aria-label="ลบ ${esc(f)}" class="text-zinc-500 hover:text-red-400"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>`}</span>`).join(''):'<span class="text-sm text-zinc-500">ยังไม่มีเพื่อน ลองเพิ่มคนแรกได้เลย</span>';
@@ -343,7 +408,9 @@ function render(){
         <div><div class="font-medium">${esc(it.name)}</div><div class="kn or text-lg">${fmt(it.price)} <span class="text-xs text-zinc-400">บาท</span></div></div>
         ${VIEW?'':`<div class="flex gap-1.5"><button class="ghost" data-a="editItem" data-id="${esc(it.id)}" aria-label="แก้ไข"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button class="ghost" data-a="delItem" data-id="${esc(it.id)}" aria-label="ลบ"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`}
       </div>
-      <div class="flex flex-wrap gap-1.5 mt-2.5">${S.friends.map(f=>`<button class="chip ${it.eaters.includes(f)?'on':'off'}" data-a="eat" data-id="${esc(it.id)}" data-n="${esc(f)}" ${VIEW?'disabled':''}>${esc(f)}</button>`).join('')}</div>
+      ${VIEW?`<div class="text-sm text-zinc-400 mt-1">ออกเงินโดย ${esc(who(payerOf(it)))}</div>`:`<label class="flex items-center gap-2 mt-2 text-sm text-zinc-400"><span class="shrink-0">ใครออกเงิน</span><select class="inp text-sm" data-item="${esc(it.id)}"><option value="">คนหลัก${S.payer?' ('+esc(S.payer)+')':''}</option>${S.friends.map(f=>`<option value="${esc(f)}" ${it.payer===f?'selected':''}>${esc(f)}</option>`).join('')}</select></label>`}
+      <div class="text-xs text-zinc-500 mt-2.5">ใครกินบ้าง</div>
+      <div class="flex flex-wrap gap-1.5 mt-1">${S.friends.map(f=>`<button class="chip ${it.eaters.includes(f)?'on':'off'}" data-a="eat" data-id="${esc(it.id)}" data-n="${esc(f)}" ${VIEW?'disabled':''}>${esc(f)}</button>`).join('')}</div>
       <div class="flex items-center justify-between mt-2.5 text-sm">
         ${it.eaters.length?`<span class="text-zinc-300">คนละ <b class="or">${fmt(it.price/it.eaters.length)}</b> บาท (${it.eaters.length} คน)</span>`:'<span class="text-amber-400 flex items-center gap-1"><i data-lucide="triangle-alert" class="w-4 h-4"></i>ยังไม่ได้เลือกคนกิน</span>'}
         ${S.friends.length&&!VIEW?`<button class="ghost" data-a="all" data-id="${esc(it.id)}">${all?'เอาออกทั้งหมด':'เลือกทุกคน'}</button>`:''}
@@ -352,18 +419,23 @@ function render(){
   const R=$('result');
   if(!S.calculated||!S.items.length){R.innerHTML=''}
   else{
-    const {per,un,total}=calc();
+    const {per,un,total,tx}=calc();
     R.innerHTML=`<div class="card p-4" style="border-color:var(--or)">
       <div class="text-sm text-zinc-400">ยอดรวมทั้งบิล</div><div class="kn text-3xl font-bold or">${fmt(total)} <span class="text-base">บาท</span></div>
-      <div class="mt-2 text-sm flex items-center gap-1.5"><i data-lucide="crown" class="w-4 h-4 or"></i>โอนให้: <b>${esc(S.payer||'ยังไม่ระบุ')}</b></div>
-      ${payBox()}
-      ${un.length?`<div class="mt-3 rounded-lg p-2.5 text-sm text-amber-300" style="background:rgba(245,158,11,.12)"><i data-lucide="triangle-alert" class="w-4 h-4 inline"></i> ยังไม่มีคนกิน (ไม่นับในยอดหาร): ${un.map(i=>esc(i.name)+' '+fmt(i.price)).join(', ')}</div>`:''}
-      <button class="btn w-full mt-3" data-a="copy"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกสรุปส่งในแชท</button></div>`
-    +order(per).map(n=>{const p=per[n],isP=n===S.payer;return `<div class="card p-4">
-      <div class="flex items-center justify-between"><div class="font-semibold flex items-center gap-1.5">${isP?'<i data-lucide="crown" class="w-4 h-4 or"></i>':''}${esc(n)}</div>
-      <div class="text-right"><div class="kn text-xl font-bold ${isP?'':'or'}">${fmt(p.total)} บาท</div><div class="text-xs text-zinc-400">${isP?'ออกเงินให้ก่อน (ส่วนของตัวเอง)':'ต้องโอนให้ '+esc(S.payer||'-')}</div></div></div>
-      <div class="mt-2.5 pt-2.5 space-y-1 text-sm text-zinc-300" style="border-top:1px solid var(--line)">${p.lines.map(l=>`<div class="flex justify-between gap-2"><span>${esc(l.name)} <span class="text-zinc-500">หาร ${l.n} คน</span></span><span>${fmt(l.sh)}</span></div>`).join('')}</div></div>`}).join('');
+      ${un.length?`<div class="mt-3 rounded-lg p-2.5 text-sm text-amber-300" style="background:rgba(245,158,11,.12)">ยังไม่มีคนกิน (ไม่นับในยอดหาร): ${un.map(i=>esc(i.name)+' '+fmt(i.price)).join(', ')}</div>`:''}
+      <button class="btn w-full mt-3" data-a="copy"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกสรุปส่งในแชท</button></div>
+      <h2 class="kn font-semibold text-lg pt-1">ใครต้องโอนให้ใคร</h2>`
+    +(tx.length?[...new Set(tx.map(x=>x.to))].map(to=>`<div class="card p-4" style="border-color:var(--or)">
+      <div class="font-semibold flex items-center gap-1.5"><i data-lucide="crown" class="w-4 h-4 or"></i>โอนให้ ${esc(who(to))}</div>
+      ${tx.filter(x=>x.to===to).map(x=>`<div class="flex justify-between items-center gap-2 mt-2"><span>${esc(who(x.from))}</span><span class="kn text-xl font-bold or">${fmt(x.amt)} บาท</span></div>`).join('')}
+      ${to?payBox(to):''}</div>`).join(''):'<div class="card p-4 text-sm">ไม่มีใครต้องโอน</div>')
+    +'<h2 class="kn font-semibold text-lg pt-1">รายละเอียดแต่ละคน</h2>'
+    +Object.keys(per).map(n=>{const p=per[n],v=Math.round((p.paid-p.total)*100)/100;return `<div class="card p-4">
+      <div class="flex justify-between gap-2"><b>${esc(who(n))}</b><span class="kn or">${v<0?'ต้องโอน '+fmt(-v):v>0?'ได้คืน '+fmt(v):'ไม่ต้องโอน'}</span></div>
+      <div class="text-xs text-zinc-400 mt-1">ส่วนที่กิน ${fmt(p.total)} บาท, ออกเงินไป ${fmt(p.paid)} บาท</div>
+      <div class="mt-2.5 pt-2.5 space-y-1 text-sm text-zinc-300" style="border-top:1px solid var(--line)">${p.lines.map(l=>`<div class="flex justify-between gap-2"><span>${esc(l.name)} <span class="text-zinc-500">หาร ${l.n} คน (${esc(who(l.by))} ออก)</span></span><span>${fmt(l.sh)}</span></div>`).join('')}</div></div>`}).join('');
   }
+  renderMe();
   icons();
 }
 const banner=t=>{const b=$('vbanner');b.classList.remove('hidden');b.innerHTML='<span class="flex items-center gap-2"><i data-lucide="eye" class="w-4 h-4 or"></i>'+t+'</span>';icons()};
@@ -387,7 +459,7 @@ window.addEventListener('hashchange',()=>location.reload());
     if(path!=='/')return;
     if(!d)return banner('ไม่พบบิลนี้');
     const payer=String(d.payer||'');
-    S={payer,friends:d.friends||[],items:(d.items||[]).map(i=>({...i,price:Number(i.price)||0,eaters:i.eaters||[]})),pay:{[payer]:d.pay||{}},calculated:true};
+    S={payer,friends:d.friends||[],items:(d.items||[]).map(i=>({...i,price:Number(i.price)||0,eaters:i.eaters||[]})),pay:d.pays?Object.fromEntries(d.pays):{[payer]:d.pay||{}},calculated:true};
     render();banner('กำลังดูบิลที่เพื่อนแชร์ (อ่านอย่างเดียว) อัปเดตอัตโนมัติ');
   });
   es.onerror=()=>banner('โหลดบิลไม่สำเร็จ ลองรีเฟรชหน้า');
