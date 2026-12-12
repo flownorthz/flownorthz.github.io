@@ -34,7 +34,6 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .pick{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:.9rem .6rem;font-size:1.05rem;font-weight:500;min-height:3.4rem;text-align:center;transition:border-color .15s,transform .1s;word-break:break-word}
 .pick:hover{border-color:var(--or)}
 .pick:active{transform:scale(.97)}
-.pick.on{border-color:var(--or);background:rgba(255,107,0,.15);color:var(--or2)}
 .status{border-radius:18px;padding:1.1rem;text-align:center;border:2px solid var(--or);background:rgba(255,107,0,.08)}
 .status.good{border-color:var(--gr);background:rgba(34,197,94,.08)}
 .status .big{font-family:'Kanit',sans-serif;font-size:2.4rem;font-weight:700;line-height:1.1}
@@ -339,7 +338,7 @@ document.addEventListener('click',e=>{
   if(a==='addFriend')return addFriend();
   if(a==='addItem')return addItem();
   if(a==='quick')return setPayer(n);
-  if(a==='me'){ME=ME===n?'':n;render();return}
+  if(a==='me'){ME=ME===n?'':n;render();window.scrollTo({top:0,behavior:'smooth'});return}
   if(a==='delFriend'){
     S.friends=S.friends.filter(f=>f!==n);S.items.forEach(i=>{i.eaters=i.eaters.filter(f=>f!==n);if(i.payer===n)i.payer=''});
     delete S.pay[n];if(S.payer===n)S.payer='';render();return toast('ลบ '+n+' แล้ว');
@@ -423,19 +422,55 @@ function render(){
   renderMe();icons();
 }
 
-// ===== โหมดดูอย่างเดียว: ตอนนี้มีแค่การ์ด "คุณคือใคร?" (ส่วนอื่นลบออกไปก่อน เดี๋ยวสร้างเพิ่มทีละ step) =====
+// ===== โหมดดูอย่างเดียว: เลือกชื่อตัวเอง -> เห็นเฉพาะของตัวเองก่อน =====
 function renderMe(){
   const box=$('me');
   if(!VIEW||!S.friends.length){box.innerHTML='';return}
   if(!S.friends.includes(ME))ME='';
-  box.innerHTML=`<div class="card p-4" style="border-color:var(--or)">
-    <h2 class="kn font-semibold text-xl mb-3">คุณคือใคร?</h2>
-    <div class="grid grid-cols-2 gap-2">${S.friends.map(f=>`<button class="pick ${f===ME?'on':''}" data-a="me" data-n="${esc(f)}">${esc(f)}</button>`).join('')}</div>
-  </div>`;
+  const {per,un,total,tx}=calc();
+  const netOf=n=>per[n]?Math.round((per[n].paid-per[n].total)*100)/100:0;
+  const allItems=()=>S.items.map(it=>`<div class="row"><div><div>${esc(it.name)}</div><div class="sub">${esc(who(payerOf(it)))} ออกเงิน · ${it.eaters.length?'กิน: '+esc(it.eaters.join(', ')):'ยังไม่มีคนกิน'}</div></div><span class="shrink-0">${fmt(it.price)}</span></div>`).join('')
+    +`<div class="row kn text-lg font-bold"><span>ยอดรวม</span><span class="or">${fmt(total)} บาท</span></div>`
+    +(un.length?'<div class="text-xs text-amber-300">รายการที่ยังไม่มีคนกินไม่ถูกนำมาหาร</div>':'');
+
+  if(!ME){
+    // ขั้นที่ 1: เลือกชื่อ
+    const r=$('result').innerHTML,k=r.indexOf('<h2');
+    box.innerHTML=`<div class="card p-4" style="border-color:var(--or)">
+        <h2 class="kn font-semibold text-xl">คุณคือใคร?</h2>
+        <p class="text-sm text-zinc-400 mb-3">แตะชื่อของคุณ เพื่อดูว่าต้องโอนเท่าไหร่ และโอนให้ใคร</p>
+        <div class="grid grid-cols-2 gap-2">${S.friends.map(f=>`<button class="pick" data-a="me" data-n="${esc(f)}">${esc(f)}</button>`).join('')}</div>
+      </div>
+      <div class="text-center text-sm text-zinc-400">ยอดรวมทั้งบิล <b class="kn or text-lg">${fmt(total)}</b> บาท</div>
+      <details class="card"><summary>ดูรายการอาหารทั้งหมด</summary><div class="in">${allItems()}</div></details>
+      ${k>=0?`<details class="card"><summary>ดูสรุปของทุกคน</summary><div class="in space-y-3">${r.slice(k)}</div></details>`:''}`;
+    return;
+  }
+
+  // ขั้นที่ 2: ดูของตัวเอง
+  const p=per[ME]||{total:0,paid:0,lines:[]},v=netOf(ME);
+  const out=tx.filter(x=>x.from===ME);
+  const mine=S.items.filter(it=>it.eaters.includes(ME));
+  const head=v<0?'คุณต้องโอน':v>0?'คุณจะได้รับคืน':'คุณไม่ต้องโอน';
+  const big=v<0?fmt(-v)+' บาท':v>0?fmt(v)+' บาท':'✓';
+  box.innerHTML=`<div class="flex items-center justify-between gap-2">
+      <span class="text-sm text-zinc-400">กำลังดูของ <b class="or text-base">${esc(ME)}</b></span>
+      <button class="ghost" data-a="me" data-n="${esc(ME)}"><i data-lucide="repeat" class="w-4 h-4"></i>เปลี่ยนคน</button>
+    </div>
+    <div class="status ${v<=0&&!v?'good':v>0?'good':''}">
+      <div class="text-sm text-zinc-300">${head}</div>
+      <div class="big ${v>0||!v?'gr':'or'}">${big}</div>
+      <div class="text-xs text-zinc-400 mt-1">กินไป ${fmt(p.total)} บาท · ออกเงินไป ${fmt(p.paid)} บาท</div>
+    </div>
+    ${out.map(x=>`<div class="card p-4" style="border-color:var(--or)">
+      <div class="flex justify-between items-center gap-2"><b class="flex items-center gap-1.5"><i data-lucide="crown" class="w-4 h-4 or"></i>โอนให้ ${esc(who(x.to))}</b><span class="kn text-xl font-bold or">${fmt(x.amt)} บาท</span></div>
+      ${x.to?payBox(x.to):''}</div>`).join('')}
+    <div class="card p-4"><h3 class="kn font-semibold mb-1">สิ่งที่คุณกิน</h3>
+      ${mine.length?mine.map(it=>`<div class="row"><div><div>${esc(it.name)}</div><div class="sub">${fmt(it.price)} ÷ ${it.eaters.length} คน${payerOf(it)&&payerOf(it)!==ME?' · '+esc(payerOf(it))+' ออกให้':''}</div></div><b class="shrink-0">${fmt(it.price/it.eaters.length)}</b></div>`).join('')+`<div class="row kn font-bold"><span>รวมส่วนของคุณ</span><span class="or">${fmt(p.total)} บาท</span></div>`:'<div class="text-sm text-zinc-500">คุณไม่ได้กินรายการไหนเลย</div>'}
+    </div>`;
 }
 
 const banner=(t,sub)=>{const b=$('vbanner');b.classList.remove('hidden');b.innerHTML='<i data-lucide="eye" class="w-5 h-5 or shrink-0"></i><div><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';icons()};
-const hideBanner=()=>$('vbanner').classList.add('hidden');
 window.addEventListener('hashchange',()=>location.reload());
 (function boot(){
   const h=location.hash.slice(1);
@@ -444,7 +479,8 @@ window.addEventListener('hashchange',()=>location.reload());
   if(decoded){
     VIEW=true;
     S={...empty(),...decoded,shareId:''};
-    return render();
+    render();
+    return banner('บิลที่เพื่อนแชร์มาให้','ดูได้อย่างเดียว แก้ไขไม่ได้');
   }
   VIEW=true;S={...empty(),calculated:true};render();
   if(!isCode(h)||!DB_URL)return banner('เปิดบิลนี้ไม่ได้','ลิงก์อาจไม่ถูกต้อง ลองขอลิงก์ใหม่จากเพื่อน');
@@ -456,7 +492,7 @@ window.addEventListener('hashchange',()=>location.reload());
     if(!d)return banner('ไม่พบบิลนี้','ลิงก์อาจถูกลบไปแล้ว');
     const payer=String(d.payer||'');
     S={payer,friends:d.friends||[],items:(d.items||[]).map(i=>({...i,price:Number(i.price)||0,eaters:i.eaters||[]})),pay:d.pays?Object.fromEntries(d.pays):{[payer]:d.pay||{}},calculated:true};
-    render();hideBanner();
+    render();banner('บิลที่เพื่อนแชร์มาให้','ดูได้อย่างเดียว · อัปเดตอัตโนมัติเมื่อเพื่อนแก้ไข');
   });
   es.onerror=()=>banner('โหลดบิลไม่สำเร็จ','ลองรีเฟรชหน้านี้อีกครั้ง');
 })();
