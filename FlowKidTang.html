@@ -26,6 +26,13 @@ body{background:var(--bg);color:var(--tx);font-family:'Prompt',system-ui,sans-se
 .viewer .edit,.viewer main>section:not(#me){display:none!important}
 button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .wrap{max-width:720px;margin:0 auto;padding:1rem}
+.sec{display:flex;align-items:center;gap:.5rem;padding-top:.6rem;font-family:'Kanit','Prompt',sans-serif;font-weight:600;font-size:1.1rem}
+.sec b{width:1.6rem;height:1.6rem;border-radius:99px;background:var(--or);color:#fff;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.blk{border-left:4px solid var(--c,#52525B)}
+.blk h3{font-weight:600;display:flex;justify-content:space-between;gap:.5rem;align-items:center}
+.row{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem 0;border-top:1px solid var(--line);font-size:.9rem}
+.row small{color:#71717A;display:block;font-size:.75rem}
+.tot{display:flex;justify-content:space-between;gap:.5rem;padding-top:.5rem;border-top:1px dashed var(--line);font-weight:600}
 #intro{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:introOut .45s ease 2.6s forwards}
 #intro.skip{animation:introOut .25s ease forwards}
 .printer{width:min(280px,80vw)}
@@ -358,6 +365,56 @@ $('fname').addEventListener('keydown',e=>{if(e.key==='Enter')addFriend()});
 $('iprice').addEventListener('keydown',e=>{if(e.key==='Enter')addItem()});
 $('iname').addEventListener('keydown',e=>{if(e.key==='Enter')$('iprice').focus()});
 
+// ---------- ส่วนแสดงผลสรุป (ใช้ร่วมกันทั้งหน้าแก้ไขและหน้าเพื่อน) ----------
+const secHd=(n,t)=>`<div class="sec"><b>${n}</b>${t}</div>`;
+function txHTML(){
+  const {tx}=calc();
+  return '<h2 class="kn font-semibold text-lg pt-1">ใครต้องโอนให้ใคร</h2>'
+  +(tx.length?[...new Set(tx.map(x=>x.to))].map(to=>`<div class="card p-4" style="border-color:var(--or)">
+    <div class="font-semibold flex items-center gap-1.5"><i data-lucide="crown" class="w-4 h-4 or"></i>โอนให้ ${esc(who(to))}</div>
+    ${tx.filter(x=>x.to===to).map(x=>`<div class="flex justify-between items-center gap-2 mt-2"><span>${esc(who(x.from))}</span><span class="kn text-xl font-bold or">${fmt(x.amt)} บาท</span></div>`).join('')}
+    ${to?payBox(to):''}</div>`).join(''):'<div class="card p-4 text-sm">ไม่มีใครต้องโอน</div>');
+}
+function perHTML(){
+  const {per}=calc();
+  return '<h2 class="kn font-semibold text-lg pt-1">รายละเอียดแต่ละคน</h2>'
+  +Object.keys(per).map(n=>{const p=per[n],v=Math.round((p.paid-p.total)*100)/100;return `<div class="card p-4">
+    <div class="flex justify-between gap-2"><b>${esc(who(n))}</b><span class="kn or">${v<0?'ต้องโอน '+fmt(-v):v>0?'ได้คืน '+fmt(v):'ไม่ต้องโอน'}</span></div>
+    <div class="text-xs text-zinc-400 mt-1">ส่วนที่กิน ${fmt(p.total)} บาท, ออกเงินไป ${fmt(p.paid)} บาท</div>
+    <div class="mt-2.5 pt-2.5 space-y-1 text-sm text-zinc-300" style="border-top:1px solid var(--line)">${p.lines.map(l=>`<div class="flex justify-between gap-2"><span>${esc(l.name)} <span class="text-zinc-500">หาร ${l.n} คน (${esc(who(l.by))} ออก)</span></span><span>${fmt(l.sh)}</span></div>`).join('')}</div></div>`}).join('');
+}
+function allItemsHTML(){
+  const {un,total}=calc();
+  return `<div class="card p-4">
+    ${S.items.map((it,k)=>`<div class="row" ${k?'':'style="border-top:0"'}><div>${esc(it.name)}<small>${esc(who(payerOf(it)))} ออก, ${it.eaters.length?'กิน: '+esc(it.eaters.join(', ')):'ยังไม่มีคนกิน'}</small></div><span class="shrink-0">${fmt(it.price)}</span></div>`).join('')}
+    <div class="tot kn text-xl"><span>ยอดรวม</span><span class="or">${fmt(total)} บาท</span></div>
+    ${un.length?'<div class="text-xs text-amber-300 mt-1">รายการที่ยังไม่มีคนกินไม่ถูกนำมาหาร</div>':''}</div>`;
+}
+// รายละเอียดของคนที่เลือก: จ่ายอะไร / ไม่ได้จ่ายอะไร / หักล้างอะไร
+function meDetailHTML(){
+  const {per}=calc();
+  const p=per[ME]||{total:0,paid:0},v=Math.round((p.paid-p.total)*100)/100;
+  const valid=S.items.filter(it=>it.eaters.length);
+  const ate=valid.filter(it=>it.eaters.includes(ME));
+  const paidIt=valid.filter(it=>payerOf(it)===ME);
+  const notAte=valid.filter(it=>!it.eaters.includes(ME));
+  const self=ate.filter(it=>payerOf(it)===ME);
+  const selfSum=self.reduce((s,it)=>s+it.price/it.eaters.length,0);
+  const rows=(a,f)=>a.length?a.map(f).join(''):'<div class="row text-zinc-500">ไม่มี</div>';
+  const blk=(c,ic,t,sum,body)=>`<div class="card p-4 blk" style="--c:${c}"><h3><span class="flex items-center gap-2"><i data-lucide="${ic}" class="w-4 h-4" style="color:${c}"></i>${t}</span>${sum==null?'':`<span class="kn" style="color:${c}">${fmt(sum)} บาท</span>`}</h3>${body}</div>`;
+  return blk('#F97316','utensils','อาหารที่กิน (ส่วนที่ต้องจ่าย)',p.total,
+      rows(ate,it=>`<div class="row"><div>${esc(it.name)}<small>ราคา ${fmt(it.price)} หาร ${it.eaters.length} คน · ${esc(who(payerOf(it)))} ออกให้</small></div><span>${fmt(it.price/it.eaters.length)}</span></div>`))
+    +blk('#22C55E','wallet','ที่ออกเงินไปก่อน',p.paid,
+      rows(paidIt,it=>`<div class="row"><div>${esc(it.name)}<small>${it.eaters.length} คนกิน</small></div><span>${fmt(it.price)}</span></div>`))
+    +blk('#71717A','ban','ที่ไม่ได้กิน (ไม่ต้องจ่าย)',null,
+      rows(notAte,it=>`<div class="row"><div>${esc(it.name)}<small>${esc(who(payerOf(it)))} ออก</small></div><span class="text-zinc-500">${fmt(it.price)}</span></div>`))
+    +blk('#38BDF8','scale','หักลบกัน',null,
+      `<div class="row"><div>กินเอง + ออกเงินเอง หักล้างกันแล้ว<small>${self.length?esc(self.map(i=>i.name).join(', ')):'ไม่มีรายการ'}</small></div><span>${fmt(selfSum)}</span></div>
+       <div class="row"><span>ออกเงินไป</span><span>${fmt(p.paid)}</span></div>
+       <div class="row"><span>หัก ส่วนที่กิน</span><span>− ${fmt(p.total)}</span></div>
+       <div class="tot"><span>${v<0?'ต้องโอนเพิ่ม':v>0?'ได้รับคืน':'เท่ากันพอดี'}</span><span class="kn or">${fmt(Math.abs(v))} บาท</span></div>`);
+}
+
 function render(){
   save();document.body.classList.toggle('viewer',VIEW);
   $('payer').textContent=S.payer?'👑 '+S.payer:'';
@@ -384,21 +441,12 @@ function render(){
   const R=$('result');
   if(!S.calculated||!S.items.length){R.innerHTML=''}
   else{
-    const {per,un,total,tx}=calc();
+    const {un,total}=calc();
     R.innerHTML=`<div class="card p-4" style="border-color:var(--or)">
       <div class="text-sm text-zinc-400">ยอดรวมทั้งบิล</div><div class="kn text-3xl font-bold or">${fmt(total)} <span class="text-base">บาท</span></div>
       ${un.length?`<div class="mt-3 rounded-lg p-2.5 text-sm text-amber-300" style="background:rgba(245,158,11,.12)">ยังไม่มีคนกิน (ไม่นับในยอดหาร): ${un.map(i=>esc(i.name)+' '+fmt(i.price)).join(', ')}</div>`:''}
-      <button class="btn w-full mt-3" data-a="copy"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกสรุปส่งในแชท</button></div>
-      <h2 class="kn font-semibold text-lg pt-1">ใครต้องโอนให้ใคร</h2>`
-    +(tx.length?[...new Set(tx.map(x=>x.to))].map(to=>`<div class="card p-4" style="border-color:var(--or)">
-      <div class="font-semibold flex items-center gap-1.5"><i data-lucide="crown" class="w-4 h-4 or"></i>โอนให้ ${esc(who(to))}</div>
-      ${tx.filter(x=>x.to===to).map(x=>`<div class="flex justify-between items-center gap-2 mt-2"><span>${esc(who(x.from))}</span><span class="kn text-xl font-bold or">${fmt(x.amt)} บาท</span></div>`).join('')}
-      ${to?payBox(to):''}</div>`).join(''):'<div class="card p-4 text-sm">ไม่มีใครต้องโอน</div>')
-    +'<h2 class="kn font-semibold text-lg pt-1">รายละเอียดแต่ละคน</h2>'
-    +Object.keys(per).map(n=>{const p=per[n],v=Math.round((p.paid-p.total)*100)/100;return `<div class="card p-4">
-      <div class="flex justify-between gap-2"><b>${esc(who(n))}</b><span class="kn or">${v<0?'ต้องโอน '+fmt(-v):v>0?'ได้คืน '+fmt(v):'ไม่ต้องโอน'}</span></div>
-      <div class="text-xs text-zinc-400 mt-1">ส่วนที่กิน ${fmt(p.total)} บาท, ออกเงินไป ${fmt(p.paid)} บาท</div>
-      <div class="mt-2.5 pt-2.5 space-y-1 text-sm text-zinc-300" style="border-top:1px solid var(--line)">${p.lines.map(l=>`<div class="flex justify-between gap-2"><span>${esc(l.name)} <span class="text-zinc-500">หาร ${l.n} คน (${esc(who(l.by))} ออก)</span></span><span>${fmt(l.sh)}</span></div>`).join('')}</div></div>`}).join('');
+      <button class="btn w-full mt-3" data-a="copy"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกสรุปส่งในแชท</button></div>`
+    +txHTML()+perHTML();
   }
   renderMe();icons();
 }
@@ -406,64 +454,26 @@ function renderMe(){
   const box=$('me');
   if(!VIEW||!S.friends.length){box.innerHTML='';return}
   if(!S.friends.includes(ME))ME='';
-  const {per,un,total,tx}=calc();
+  const {per,un,tx}=calc();
   const netOf=n=>per[n]?Math.round((per[n].paid-per[n].total)*100)/100:0;
   const label=v=>v<0?'ต้องโอน '+fmt(-v):v>0?'ได้คืน '+fmt(v):'ไม่ต้องโอน';
   const line='style="border-top:1px solid var(--line)"';
-  const sec=(emoji,title,sub,body,total)=>`<div class="card p-4"><h3 class="kn font-semibold text-base flex items-center gap-2">${emoji} ${title}</h3><div class="text-xs text-zinc-500 mb-1">${sub}</div>${body}${total?`<div class="flex justify-between gap-2 pt-2 mt-1 kn font-bold" ${line}>${total}</div>`:''}</div>`;
-  const none='<div class="text-sm text-zinc-500 py-2">ไม่มีรายการ</div>';
   let h=`<div class="card p-4" style="border-color:var(--or)"><h2 class="kn font-semibold text-lg mb-2">คุณคือใคร?</h2>
     <div class="flex flex-wrap gap-2">${S.friends.map(f=>`<button class="chip ${f===ME?'on':''}" data-a="me" data-n="${esc(f)}" aria-pressed="${f===ME}">${esc(f)}</button>`).join('')}</div></div>`;
   if(ME){
-    const p=per[ME]||{total:0,paid:0},v=netOf(ME),out=tx.filter(x=>x.from===ME),inc=tx.filter(x=>x.to===ME);
-    h+=`<div class="card p-4" style="border-color:var(--or)"><h2 class="kn font-semibold text-lg">สรุปของ ${esc(ME)}</h2>
-      <div class="text-sm text-zinc-400">ส่วนที่กิน ${fmt(p.total)} บาท, ออกเงินไป ${fmt(p.paid)} บาท</div>
-      <div class="kn text-2xl font-bold or mt-1">${label(v)}${v?' บาท':''}</div>
+    const v=netOf(ME),out=tx.filter(x=>x.from===ME),inc=tx.filter(x=>x.to===ME);
+    h+=secHd(1,'รายละเอียดของ '+esc(ME))+meDetailHTML();
+    h+=secHd(2,'สรุปของ '+esc(ME))+`<div class="card p-4" style="border-color:var(--or)">
+      <div class="kn text-2xl font-bold or">${label(v)}${v?' บาท':''}</div>
       ${out.map(x=>`<div class="mt-3 pt-3" ${line}><div class="flex justify-between gap-2"><b>โอนให้ ${esc(who(x.to))}</b><span class="kn text-xl or">${fmt(x.amt)} บาท</span></div>${x.to?payBox(x.to):''}</div>`).join('')}
-      ${inc.map(x=>`<div class="flex justify-between gap-2 mt-2"><span>รอรับจาก ${esc(who(x.from))}</span><b>${fmt(x.amt)} บาท</b></div>`).join('')}</div>`;
-
-    // แยกรายการของ ME
-    const mine=[],paid=[],skip=[],iOwe={},owedMe={};
-    S.items.forEach(it=>{
-      const n=it.eaters.length;if(!n)return;
-      const by=payerOf(it),sh=it.price/n,ate=it.eaters.includes(ME);
-      if(ate)mine.push({it,sh,n,by});else skip.push({it,by});
-      if(by===ME){
-        paid.push({it,sh,ate,n});
-        it.eaters.forEach(e=>{if(e!==ME)owedMe[e]=(owedMe[e]||0)+sh});
-      }else if(ate)iOwe[by]=(iOwe[by]||0)+sh;
-    });
-
-    // 1) ส่วนที่ฉันกิน
-    h+=sec('🍽','ส่วนที่ฉันกิน','รายการที่ต้องหารกับฉัน',
-      mine.length?mine.map(m=>`<div class="flex justify-between gap-2 py-2" ${line}><div><div>${esc(m.it.name)}</div><div class="text-xs text-zinc-400">หาร ${m.n} คน (ราคา ${fmt(m.it.price)}) · ${esc(who(m.by))} ออกให้${m.by===ME?' (ฉันเอง)':''}</div></div><span class="shrink-0 or">${fmt(m.sh)}</span></div>`).join(''):none,
-      `<span>รวมส่วนที่ฉันกิน</span><span class="or">${fmt(p.total)} บาท</span>`);
-
-    // 2) ที่ฉันออกเงินให้ก่อน
-    h+=sec('💸','ที่ฉันออกเงินไปก่อน','รายการที่ฉันจ่ายให้ร้านไปแล้ว',
-      paid.length?paid.map(m=>`<div class="flex justify-between gap-2 py-2" ${line}><div><div>${esc(m.it.name)}</div><div class="text-xs text-zinc-400">${m.ate?'ส่วนของฉัน '+fmt(m.sh)+' · ':'ฉันไม่ได้กิน · '}เพื่อนต้องคืน ${fmt(m.it.price-(m.ate?m.sh:0))}</div></div><span class="shrink-0 or">${fmt(m.it.price)}</span></div>`).join(''):none,
-      `<span>รวมที่ฉันออกไป</span><span class="or">${fmt(p.paid)} บาท</span>`);
-
-    // 3) ไม่ได้กิน
-    h+=sec('🚫','รายการที่ฉันไม่ได้กิน','ไม่เกี่ยวกับฉัน ไม่ต้องจ่ายส่วนนี้',
-      skip.length?skip.map(m=>`<div class="flex justify-between gap-2 py-2 text-zinc-400" ${line}><div><div>${esc(m.it.name)}</div><div class="text-xs">${esc(who(m.by))} ออก · กิน: ${esc(m.it.eaters.join(', '))}</div></div><span class="shrink-0">${fmt(m.it.price)}</span></div>`).join(''):'<div class="text-sm text-zinc-500 py-2">ฉันกินครบทุกรายการ</div>');
-
-    // 4) หักลบกัน
-    const names=[...new Set([...Object.keys(iOwe),...Object.keys(owedMe)])].filter(n=>n!==ME);
-    const rows=names.map(n=>{
-      const a=iOwe[n]||0,b=owedMe[n]||0,d=Math.round((b-a)*100)/100;
-      return `<div class="py-2" ${line}><div class="flex justify-between gap-2"><b>${esc(who(n))}</b><span class="kn ${d>0?'or':''}">${d<0?'ฉันต้องให้ '+fmt(-d):d>0?'เขาต้องให้ฉัน '+fmt(d):'หักลบกันพอดี'}</span></div>
-        <div class="text-xs text-zinc-400 mt-0.5">ฉันค้างเขา ${fmt(a)} − เขาค้างฉัน ${fmt(b)}</div></div>`}).join('');
-    h+=sec('🔁','หักลบกัน','ยอดค้างรายคน หักกลบแล้ว',
-      (rows||none)+`<div class="text-xs text-zinc-400 py-2" ${line}>คำนวณรวม: กิน ${fmt(p.total)} − ออกไป ${fmt(p.paid)} = <b class="or">${label(v)}${v?' บาท':''}</b></div>
-      <div class="text-xs text-zinc-500">* ยอดโอนจริงด้านบนหักลบทั้งกลุ่มเพื่อโอนให้น้อยครั้งที่สุด จึงอาจต่างจากยอดรายคู่</div>`);
+      ${inc.map(x=>`<div class="flex justify-between gap-2 mt-2"><span>รอรับจาก ${esc(who(x.from))}</span><b>${fmt(x.amt)} บาท</b></div>`).join('')}
+      ${!out.length&&!inc.length?'<div class="text-sm text-zinc-400 mt-1">ไม่ต้องโอนหรือรอรับจากใคร</div>':''}</div>`;
+    h+=secHd(3,'รายการอาหารทั้งหมด')+allItemsHTML();
+    h+=secHd(4,'ภาพรวมทั้งบิล')+txHTML()+perHTML();
+  }else{
+    h+=secHd(1,'รายการอาหารทั้งหมด')+allItemsHTML();
+    h+=secHd(2,'ภาพรวมทั้งบิล')+txHTML()+perHTML();
   }
-  h+=`<div class="card p-4"><h2 class="kn font-semibold text-lg mb-2">รายการอาหารทั้งหมด</h2>
-    ${S.items.map(it=>`<div class="flex justify-between gap-2 py-2" ${line}><div><div>${esc(it.name)}</div><div class="text-xs text-zinc-400">${esc(who(payerOf(it)))} ออก, ${it.eaters.length?'กิน: '+esc(it.eaters.join(', ')):'ยังไม่มีคนกิน'}</div></div><span class="shrink-0">${fmt(it.price)}</span></div>`).join('')}
-    <div class="flex justify-between gap-2 pt-2 kn text-xl font-bold" ${line}><span>ยอดรวม</span><span class="or">${fmt(total)} บาท</span></div>
-    ${un.length?'<div class="text-xs text-amber-300 mt-1">รายการที่ยังไม่มีคนกินไม่ถูกนำมาหาร</div>':''}</div>`;
-  if(ME)h+=`<div class="card p-4"><h2 class="kn font-semibold text-lg mb-2">สรุปของทุกคน</h2>${S.friends.map(n=>`<div class="flex justify-between gap-2 py-2" ${line}><span>${esc(n)}</span><span>${label(netOf(n))}</span></div>`).join('')}</div>`;
-  if(!ME){const r=$('result').innerHTML,k=r.indexOf('<h2');if(k>=0)h+=r.slice(k)}
   box.innerHTML=h;
 }
 const banner=t=>{const b=$('vbanner');b.classList.remove('hidden');b.innerHTML='<span class="flex items-center gap-2"><i data-lucide="eye" class="w-4 h-4 or"></i>'+t+'</span>';icons()};
