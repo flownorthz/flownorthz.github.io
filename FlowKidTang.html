@@ -246,16 +246,26 @@ function calc(){
 }
 const who=n=>n||'ยังไม่ระบุคนออก';
 function summaryText(){
-  const {un,total,tx}=calc();
+  const {per,un,total,tx}=calc();
   let t=`🧾 สรุปบิล FlowKidTang\n💰 ยอดรวม ${fmt(total)} บาท\n`;
+  t+='\n📌 ใครต้องโอนให้ใคร\n';
+  if(!tx.length)t+='✅ ไม่มีใครต้องโอน\n';
   [...new Set(tx.map(x=>x.to))].forEach(to=>{
     const p=pay(to);
     t+=`\n👑 โอนให้ ${who(to)}`;
     if(p.bank||p.acct)t+=`\n🏦 ${[p.bank,p.acct].filter(Boolean).join(' ')}`;
-    tx.filter(x=>x.to===to).forEach(x=>t+=`\n👤 ${who(x.from)} โอน ${fmt(x.amt)} บาท`);
+    tx.filter(x=>x.to===to).forEach(x=>t+=`\n   👤 ${who(x.from)} โอน ${fmt(x.amt)} บาท`);
     t+='\n';
   });
-  if(!tx.length)t+='\n✅ ไม่มีใครต้องโอน\n';
+  t+='\n📋 สรุปรายคน\n';
+  Object.keys(per).forEach(n=>{
+    const p=per[n],o=tx.filter(x=>x.from===n),i=tx.filter(x=>x.to===n);
+    t+=`\n👤 ${who(n)}\n   ส่วนที่ต้องจ่าย ${fmt(p.total)} | ออกเงินไป ${fmt(p.paid)} บาท`;
+    o.forEach(x=>t+=`\n   ➡️ ต้องโอนให้ ${who(x.to)} ${fmt(x.amt)} บาท`);
+    i.forEach(x=>t+=`\n   ⬅️ ได้รับจาก ${who(x.from)} ${fmt(x.amt)} บาท`);
+    if(!o.length&&!i.length)t+='\n   ✅ ไม่ต้องโอน ไม่มีใครต้องโอนให้';
+    t+='\n';
+  });
   if(un.length)t+=`\n⚠️ ยังไม่มีคนร่วม: ${un.map(i=>i.name).join(', ')}\n`;
   return t+'\nขอบคุณ🙏';
 }
