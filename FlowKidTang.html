@@ -80,7 +80,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--or);outline-off
     <div id="friends" class="flex flex-wrap gap-2 mt-3"></div>
   </section>
   <section class="card p-4 edit">
-    <h2 class="kn font-semibold text-lg mb-3 flex items-center gap-2"><i data-lucide="wallet" class="w-5 h-5 or"></i>คนออกเงินให้ก่อน (คนหลัก)</h2>
+    <h2 class="kn font-semibold text-lg mb-3 flex items-center gap-2"><i data-lucide="wallet" class="w-5 h-5 or"></i>ใครออกเงินให้ก่อน</h2>
+    <div class="text-sm text-zinc-400 -mt-1 mb-3">คนที่เลือกจะเป็นคนออกเงินให้ทุกรายการ และใส่เลขบัญชีรับเงินได้ด้านล่าง</div>
     <div id="quick" class="flex flex-wrap gap-2"></div>
     <div id="payer" class="kn text-xl font-semibold mt-3" aria-live="polite"></div>
     <div class="mt-4 pt-3" style="border-top:1px solid var(--line)">
@@ -432,7 +433,7 @@ function render(){
         <div><div class="font-medium">${esc(it.name)}</div><div class="kn or text-lg">${fmt(it.price)} <span class="text-xs text-zinc-400">บาท</span></div></div>
         ${VIEW?'':`<div class="flex gap-1.5"><button class="ghost" data-a="editItem" data-id="${esc(it.id)}" aria-label="แก้ไข"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button class="ghost" data-a="delItem" data-id="${esc(it.id)}" aria-label="ลบ"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div>`}
       </div>
-      ${VIEW?`<div class="text-sm text-zinc-400 mt-1">ออกเงินโดย ${esc(who(payerOf(it)))}</div>`:`<label class="flex items-center gap-2 mt-2 text-sm text-zinc-400"><span class="shrink-0">ใครออกเงิน</span><select class="inp text-sm" data-item="${esc(it.id)}"><option value="">คนหลัก${S.payer?' ('+esc(S.payer)+')':''}</option>${S.friends.map(f=>`<option value="${esc(f)}" ${it.payer===f?'selected':''}>${esc(f)}</option>`).join('')}</select></label>`}
+      ${VIEW?`<div class="text-sm text-zinc-400 mt-1">ออกเงินโดย ${esc(who(payerOf(it)))}</div>`:`<label class="flex items-center gap-2 mt-2 text-sm text-zinc-400"><span class="shrink-0">ใครออกเงิน</span><select class="inp text-sm" data-item="${esc(it.id)}"><option value="">ใช้ตามที่เลือกไว้ด้านบน${S.payer?' ('+esc(S.payer)+')':''}</option>${S.friends.map(f=>`<option value="${esc(f)}" ${it.payer===f?'selected':''}>${esc(f)}</option>`).join('')}</select></label>`}
       <div class="text-xs text-zinc-500 mt-2.5">ใครมีส่วนร่วมบ้าง</div>
       <div class="flex flex-wrap gap-1.5 mt-1">${S.friends.map(f=>`<button class="chip ${it.eaters.includes(f)?'on':'off'}" data-a="eat" data-id="${esc(it.id)}" data-n="${esc(f)}" ${VIEW?'disabled':''}>${esc(f)}</button>`).join('')}</div>
       <div class="flex items-center justify-between mt-2.5 text-sm">
