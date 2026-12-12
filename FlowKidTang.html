@@ -366,7 +366,7 @@ $('iprice').addEventListener('keydown',e=>{if(e.key==='Enter')addItem()});
 $('iname').addEventListener('keydown',e=>{if(e.key==='Enter')$('iprice').focus()});
 
 // ---------- ส่วนแสดงผลสรุป (ใช้ร่วมกันทั้งหน้าแก้ไขและหน้าเพื่อน) ----------
-const secHd=(n,t)=>`<div class="sec"><b>${n}</b>${t}</div>`;
+const secHd=(n,t)=>`<div class="sec">${n==null?'<b style="background:#22C55E;width:1.1rem;height:1.1rem"></b>':'<b>'+n+'</b>'}${t}</div>`;
 function txHTML(){
   const {tx}=calc();
   return '<h2 class="kn font-semibold text-lg pt-1">ใครต้องโอนให้ใคร</h2>'
@@ -468,11 +468,10 @@ function renderMe(){
       ${out.map(x=>`<div class="mt-3 pt-3" ${line}><div class="flex justify-between gap-2"><b>โอนให้ ${esc(who(x.to))}</b><span class="kn text-xl or">${fmt(x.amt)} บาท</span></div>${x.to?payBox(x.to):''}</div>`).join('')}
       ${inc.map(x=>`<div class="flex justify-between gap-2 mt-2"><span>รอรับจาก ${esc(who(x.from))}</span><b>${fmt(x.amt)} บาท</b></div>`).join('')}
       ${!out.length&&!inc.length?'<div class="text-sm text-zinc-400 mt-1">ไม่ต้องโอนหรือรอรับจากใคร</div>':''}</div>`;
-    h+=secHd(3,'รายการอาหารทั้งหมด')+allItemsHTML();
-    h+=secHd(4,'ภาพรวมทั้งบิล')+txHTML()+perHTML();
+    h+=secHd(null,'รายการอาหารทั้งหมด')+allItemsHTML();
   }else{
-    h+=secHd(1,'รายการอาหารทั้งหมด')+allItemsHTML();
-    h+=secHd(2,'ภาพรวมทั้งบิล')+txHTML()+perHTML();
+    h+=perHTML();
+    h+=secHd(null,'รายการอาหารทั้งหมด')+allItemsHTML();
   }
   box.innerHTML=h;
 }
