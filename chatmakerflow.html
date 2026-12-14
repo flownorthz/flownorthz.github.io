@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatMakerFLow — Made By Overflow</title>
+
+    <!-- Google Fonts: Prompt, Kanit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kanit:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Kanit', 'Inter', 'sans-serif'],
+                        display: ['Kanit', 'Prompt', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#0B0F0D',
+                            panel: '#111815',
+                            card: '#16201B',
+                            border: '#22312A',
+                            emerald: '#10B981',
+                            neon: '#22C55E',
+                            mint: '#34D399'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Prompt', 'Kanit', 'Inter', sans-serif;
+            background-color: #0B0F0D;
+            color: #F4F4F5;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(52, 211, 153, 0.22);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.55);
+        }
+
+        /* ==================== STARTUP SPLASH SCREEN ANIMATIONS ==================== */
+        @keyframes splashLogoPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.75) translateY(22px);
+                filter: blur(8px);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(1.04) translateY(-2px);
+                filter: blur(0px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: blur(0px);
+            }
+        }
+
+        @keyframes splashGlowPulse {
+            0%, 100% {
+                opacity: 0.45;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.9;
+                transform: scale(1.14);
+            }
+        }
+
+        @keyframes progressFill {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .splash-logo-anim {
+            animation: splashLogoPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .splash-glow-anim {
+            animation: splashGlowPulse 2.4s ease-in-out infinite;
+        }
+
+        .splash-bar-anim {
+            animation: progressFill 1.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        /* ==================== CHAT MESSAGE ANIMATIONS ==================== */
+        /* 1. Pop Spring (Default) */
+        @keyframes msgPopSpringLeft {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.84);
+                transform-origin: bottom left;
+            }
+            68% {
+                opacity: 1;
+                transform: translateY(-2px) scale(1.02);
+                transform-origin: bottom left;
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                transform-origin: bottom left;
+            }
+        }
+
+        @keyframes msgPopSpringRight {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.84);
+                transform-origin: bottom right;
+            }
+            68% {
+                opacity: 1;
+                transform: translateY(-2px) scale(1.02);
+                transform-origin: bottom right;
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                transform-origin: bottom right;
+            }
+        }
+
+        /* 2. Slide Up Smooth */
+        @keyframes msgSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 3. Elastic Zoom */
+        @keyframes msgElasticZoom {
+            0% {
+                opacity: 0;
+                transform: scale(0.65);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+            82% {
+                transform: scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .anim-spring-left {
+            animation: msgPopSpringLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .anim-spring-right {
+            animation: msgPopSpringRight 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .anim-slide-up {
+            animation: msgSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .anim-elastic-zoom {
+            animation: msgElasticZoom 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .anim-fade-up {
+            animation: fadeSlideUp 0.3s ease-out forwards;
+        }
+
+        /* Typing Indicator Bounce */
+        @keyframes typingDotBounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.45;
+            }
+            30% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+        }
+
+        .typing-dot {
+            animation: typingDotBounce 1.15s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.16s;
+        }
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.32s;
+        }
+
+        /* Studio Grid Stage Background */
+        .studio-stage-bg {
+            background-color: #080C0A;
+            background-image:
+                radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.11) 0%, transparent 60%),
+                linear-gradient(to right, rgba(52, 211, 153, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(52, 211, 153, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 28px 28px, 28px 28px;
+        }
+
+        /* Phone Hardware Shell */
+        .phone-shell {
+            box-shadow:
+                0 0 0 2px #1F2E27,
+                0 0 0 8px #0E1512,
+                0 0 0 10px #263830,
+                0 28px 70px -12px rgba(0, 0, 0, 0.88),
+                0 0 45px rgba(16, 185, 129, 0.14);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .phone-shell.frameless-mode {
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85);
+            border-radius: 18px !important;
+        }
+
+        /* Hide chat scrollbar for clean recording */
+        #chatMessagesContainer::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+        #chatMessagesContainer {
+            scrollbar-width: none;
+        }
+
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #22312A;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #10B981;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.7);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+    <!-- ==================== STARTUP SPLASH OVERLAY ==================== -->
+    <div id="splashScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#070B09] transition-all duration-700">
+        <!-- Ambient Glowing Orb -->
+        <div class="absolute w-80 h-80 rounded-full bg-gradient-to-tr from-[#10B981]/30 via-[#22C55E]/20 to-teal-400/10 blur-3xl splash-glow-anim pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col items-center text-center px-6 splash-logo-anim">
+            <!-- Icon Badge -->
+            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#10B981] to-[#059669] p-[2px] shadow-[0_0_45px_rgba(16,185,129,0.5)] mb-6">
+                <div class="w-full h-full bg-[#0E1512] rounded-[22px] flex items-center justify-center relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-[#10B981]/25 to-transparent"></div>
+                    <i data-lucide="message-square-more" class="w-10 h-10 text-[#34D399]"></i>
+                </div>
+            </div>
+
+            <!-- App Title -->
+            <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white mb-2">
+                ChatMaker<span class="text-transparent bg-clip-text bg-gradient-to-r from-[#10B981] to-[#34D399]">FLow</span>
+            </h1>
+            <p class="text-zinc-400 text-sm sm:text-base max-w-md mb-6">
+                สตูดิโอจำลองแชท Messenger & Instagram DM สำหรับสร้างคอนเทนต์และเล่าเรื่อง
+            </p>
+
+            <!-- Loading Bar -->
+            <div class="w-56 h-1.5 bg-[#16201B] rounded-full overflow-hidden mb-5">
+                <div id="splashProgressBar" class="h-full bg-gradient-to-r from-[#10B981] to-[#34D399] rounded-full splash-bar-anim"></div>
+            </div>
+
+            <!-- Credit Pill & Skip Button -->
+            <div class="flex items-center gap-3">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#111815]/95 border border-[#22312A] text-xs font-medium text-zinc-300 shadow-lg">
+                    <span class="w-2 h-2 rounded-full bg-[#10B981] animate-ping"></span>
+                    <span>Made By <strong class="text-[#34D399] font-semibold">Overflow</strong></span>
+                </div>
+                <button onclick="dismissSplashScreen()" class="px-3 py-1.5 rounded-full bg-[#16201B] hover:bg-[#1E2B24] border border-[#22312A] text-xs text-zinc-400 hover:text-white transition">
+                    ข้ามแอนิเมชัน
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== TOP STUDIO NAVBAR ==================== -->
+    <header id="studioHeader" class="h-14 bg-[#111815]/95 backdrop-blur-md border-b border-[#22312A] px-3 sm:px-4 flex items-center justify-between sticky top-0 z-30 transition-all duration-300">
+        <!-- Brand & Credit -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+            <button onclick="replaySplashScreen()" title="เล่นแอนิเมชันเปิดโปรแกรมอีกครั้ง" class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#10B981] to-[#059669] flex items-center justify-center shadow-[0_0_16px_rgba(16,185,129,0.4)] hover:scale-105 transition">
+                <i data-lucide="message-circle-code" class="w-5 h-5 text-white"></i>
+            </button>
+            <div class="flex flex-col">
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white leading-none">
+                        ChatMaker<span class="text-[#10B981]">FLow</span>
+                    </span>
+                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#10B981]/15 text-[#34D399] border border-[#10B981]/30">
+                        Made By Overflow
+                    </span>
+                </div>
+                <span class="text-[11px] text-zinc-400 hidden lg:inline">กด Spacebar เพื่อปล่อยข้อความถัดไปทีละสเต็ป</span>
+            </div>
+        </div>
+
+        <!-- Center Platform Switcher -->
+        <div class="flex items-center bg-[#0B0F0D] p-1 rounded-xl border border-[#22312A]">
+            <button id="btnPlatformMessenger" onclick="setPlatform('messenger')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-[#0084FF] text-white shadow-sm">
+                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.89 7.46-2.93 4.65c-.47.74-1.47.92-2.17.4l-2.34-1.75a.6.6 0 0 0-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.93-4.65c.47-.74 1.47-.92 2.17-.4l2.34 1.75c.21.16.51.16.72 0l3.16-2.4c.42-.32.97.18.69.63z"/></svg>
+                <span>Messenger</span>
+            </button>
+            <button id="btnPlatformInstagram" onclick="setPlatform('instagram')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-white">
+                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                <span>Instagram</span>
+            </button>
+        </div>
+
+        <!-- Right Quick Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <button onclick="openResetAllModal()" title="คืนค่าเริ่มต้นทั้งหมด (Reset All to Default)" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#16201B] hover:bg-red-950/70 border border-[#22312A] hover:border-red-500/40 text-xs font-medium text-zinc-300 hover:text-red-300 transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-[#10B981]"></i>
+                <span class="hidden md:inline">คืนค่าเริ่มต้นทั้งหมด</span>
+            </button>
+            <button onclick="toggleSound()" id="btnSoundToggle" title="เปิด/ปิดเสียงเอฟเฟกต์" class="p-2 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#22312A] text-zinc-300 transition">
+                <i data-lucide="volume-2" class="w-4 h-4 text-[#10B981]"></i>
+            </button>
+            <button onclick="toggleTheaterMode()" id="btnTheaterMode" title="โหมดบันทึกหน้าจอ (ซ่อนแถบเครื่องมือ)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#22312A] text-xs font-medium text-zinc-200 transition">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 text-[#10B981]"></i>
+                <span class="hidden sm:inline">โหมดอัดคลิป</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Floating Exit Theater Mode Button -->
+    <button id="exitTheaterBtn" onclick="toggleTheaterMode()" class="hidden fixed top-4 left-4 z-40 items-center gap-2 px-3.5 py-2 rounded-full bg-[#111815]/90 hover:bg-[#16201B] border border-[#22312A] text-xs font-medium text-zinc-200 shadow-xl backdrop-blur-md transition opacity-45 hover:opacity-100">
+        <i data-lucide="minimize-2" class="w-3.5 h-3.5 text-[#10B981]"></i>
+        <span>ออกจากโหมดอัดคลิป (ESC)</span>
+    </button>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- LEFT PANEL: STUDIO CONTROLS -->
+        <aside id="controlPanel" class="w-full lg:w-[450px] xl:w-[490px] bg-[#111815] border-b lg:border-b-0 lg:border-r border-[#22312A] flex flex-col h-auto lg:h-[calc(100vh-3.5rem)] transition-all duration-300">
+
+            <!-- Navigation Tabs -->
+            <div class="grid grid-cols-3 gap-1 p-2.5 bg-[#0B0F0D] border-b border-[#22312A]">
+                <button onclick="switchTab('script')" id="tab-script" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold bg-[#10B981] text-white shadow-md transition">
+                    <i data-lucide="messages-square" class="w-4 h-4"></i>
+                    <span>บทสนทนา</span>
+                </button>
+                <button onclick="switchTab('profile')" id="tab-profile" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[#16201B] transition">
+                    <i data-lucide="user-cog" class="w-4 h-4"></i>
+                    <span>โปรไฟล์ & เครื่อง</span>
+                </button>
+                <button onclick="switchTab('theme')" id="tab-theme" class="tab-btn flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[#16201B] transition">
+                    <i data-lucide="palette" class="w-4 h-4"></i>
+                    <span>ธีม & พื้นหลัง</span>
+                </button>
+            </div>
+
+            <!-- ==================== TAB 1: SCRIPT & MESSAGE BUILDER ==================== -->
+            <div id="panel-script" class="flex-1 flex flex-col overflow-y-auto p-4 space-y-4">
+
+                <!-- New Message Composer Box -->
+                <div class="bg-[#16201B] border border-[#22312A] rounded-2xl p-3.5 space-y-3 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-[#10B981]"></i>
+                            เพิ่มข้อความลงในสคริปต์
+                        </span>
+                        <span class="text-[11px] text-zinc-400">กด Enter เพื่อเพิ่มทันที</span>
+                    </div>
+
+                    <!-- Sender & Type Selector -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <!-- Sender Toggle -->
+                        <div class="flex bg-[#0B0F0D] p-1 rounded-xl border border-[#22312A]">
+                            <button type="button" id="composerSenderThem" onclick="setComposerSender('them')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition text-zinc-400 hover:text-white">
+                                อีกฝั่ง (ซ้าย)
+                            </button>
+                            <button type="button" id="composerSenderMe" onclick="setComposerSender('me')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition bg-[#10B981] text-white shadow">
+                                ฝั่งเรา (ขวา)
+                            </button>
+                        </div>
+
+                        <!-- Message Kind Selector -->
+                        <select id="composerType" onchange="handleComposerTypeChange()" class="bg-[#0B0F0D] border border-[#22312A] rounded-xl px-2.5 py-1.5 text-xs text-zinc-200 focus:outline-none focus:border-[#10B981]">
+                            <option value="text">💬 ข้อความปกติ</option>
+                            <option value="image">🖼️ ส่งรูปภาพ</option>
+                            <option value="timestamp">🕒 แถบเวลา / วันที่</option>
+                            <option value="typing">💭 จังหวะกำลังพิมพ์ (...)</option>
+                        </select>
+                    </div>
+
+                    <!-- Text Input Area -->
+                    <div id="composerTextGroup" class="space-y-2">
+                        <div class="flex gap-2">
+                            <input type="text" id="composerTextInput" placeholder="พิมพ์ข้อความแชทที่นี่..." class="flex-1 bg-[#0B0F0D] border border-[#22312A] rounded-xl px-3 py-2 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#10B981] select-text">
+                            <button type="button" onclick="addMessageFromComposer()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#10B981] to-[#22C55E] hover:brightness-110 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md transition shrink-0">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                <span>เพิ่ม</span>
+                            </button>
+                        </div>
+                        <!-- Quick Emoji Bar -->
+                        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                            <span class="text-[10px] text-zinc-400 shrink-0">อิโมจิด่วน:</span>
+                            <button type="button" onclick="insertEmoji('😂')" class="px-1.5 py-0.5 rounded bg-[#0B0F0D] hover:bg-[#22312A] text-xs">😂</button>
+                            <button type="button" onclick="insertEmoji('❤️')" class="px-1.5 py-0.5 rounded bg-[#0B0F0D] hover:bg-[#22312A] text-xs">❤️</button>
+                            <button type="button" onclick="insertEmoji('😭')" class="px-1.5 py-0.5 rounded bg-[#0B0F0D] hover:bg-[#22312A] text-xs">😭</button>
+                            <button type="button" onclick="insertEmoji('🔥')" class="px-1.5 py-0.5 rounded bg-[#0B0F0D] hover:bg-[#22312A] text-xs">🔥</button>
+                            <button type="button" onclick="insertEmoji('🥺')" class="px-1.5 py-0.5 rounded bg-[#0B0F0D] hover:bg-[#22312A] text-xs">🥺</button>
+                            <button type="button" onclick="insertEmoji('✨')" class="px-1.5 py-0.5 rounded bg-[#0B0F0D] hover:bg-[#22312A] text-xs">✨</button>
+                            <button type="button" onclick="insertEmoji('👍')" class="px-1.5 py-0.5 rounded bg-[#0B0F0D] hover:bg-[#22312A] text-xs">👍</button>
+                        </div>
+                    </div>
+
+                    <!-- Image Upload Group -->
+                    <div id="composerImageGroup" class="hidden space-y-2">
+                        <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-[#22312A] hover:border-[#10B981] rounded-xl cursor-pointer bg-[#0B0F0D] transition">
+                            <div class="flex flex-col items-center justify-center pt-2 pb-2">
+                                <i data-lucide="image-plus" class="w-6 h-6 text-[#10B981] mb-1"></i>
+                                <p class="text-xs text-zinc-300 font-medium">คลิกเพื่อเลือกรูปภาพที่จะส่งในแชท</p>
+                                <p class="text-[10px] text-zinc-500">รองรับ JPG, PNG, GIF, WEBP</p>
+                            </div>
+                            <input type="file" id="composerImageInput" accept="image/*" class="hidden" onchange="handleChatImageUpload(event)">
+                        </label>
+                    </div>
+
+                    <!-- Typing Pause Group -->
+                    <div id="composerTypingGroup" class="hidden flex items-center justify-between bg-[#0B0F0D] p-2.5 rounded-xl border border-[#22312A]">
+                        <span class="text-xs text-zinc-300">เพิ่มจังหวะอีกฝั่งกำลังพิมพ์ (...) ค้างไว้</span>
+                        <button type="button" onclick="addMessageFromComposer()" class="px-3 py-1.5 rounded-lg bg-[#10B981] text-white text-xs font-semibold">
+                            เพิ่มจุดกำลังพิมพ์
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Script List Header & Bulk / Default Tools -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">รายการสคริปต์</h3>
+                        <span id="scriptCounterBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#16201B] border border-[#22312A] text-[#34D399]">0 / 0</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openBulkModal()" class="px-2.5 py-1 rounded-lg bg-[#16201B] hover:bg-[#1E2B24] border border-[#22312A] text-[11px] text-zinc-200 flex items-center gap-1 transition" title="วางสคริปต์หลายบรรทัดพร้อมกัน">
+                            <i data-lucide="file-text" class="w-3 h-3 text-[#10B981]"></i>
+                            <span>วางรวดเดียว</span>
+                        </button>
+                        <button onclick="resetSectionToDefault('script')" class="px-2.5 py-1 rounded-lg bg-[#16201B] hover:bg-[#1E2B24] border border-[#22312A] text-[11px] text-[#34D399] flex items-center gap-1 transition" title="คืนค่าสคริปต์ตัวอย่างเริ่มต้น">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                            <span>ค่าเริ่มต้น</span>
+                        </button>
+                        <button onclick="clearAllMessages()" class="p-1.5 rounded-lg bg-[#16201B] hover:bg-red-950/70 border border-[#22312A] text-zinc-400 hover:text-red-400 transition" title="ล้างข้อความทั้งหมด">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Script Items List -->
+                <div id="scriptListContainer" class="flex-1 space-y-2 min-h-[180px] pr-1">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Save / Export / Import Footer -->
+                <div class="pt-2 border-t border-[#22312A] flex items-center justify-between gap-2">
+                    <button onclick="exportProjectJSON()" class="flex-1 py-2 px-3 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#22312A] text-xs text-zinc-300 flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-[#10B981]"></i>
+                        <span>บันทึกไฟล์ (.JSON)</span>
+                    </button>
+                    <label class="flex-1 py-2 px-3 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#22312A] text-xs text-zinc-300 flex items-center justify-center gap-1.5 cursor-pointer transition">
+                        <i data-lucide="upload" class="w-3.5 h-3.5 text-[#10B981]"></i>
+                        <span>โหลดไฟล์ (.JSON)</span>
+                        <input type="file" accept=".json" class="hidden" onchange="importProjectJSON(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 2: PROFILE & DEVICE SETTINGS ==================== -->
+            <div id="panel-profile" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
+
+                <!-- 1. Contact Profile Card -->
+                <div class="bg-[#16201B] border border-[#22312A] rounded-2xl p-4 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#34D399] flex items-center gap-1.5">
+                            <i data-lucide="contact" class="w-4 h-4"></i>
+                            ข้อมูลคู่สนทนา & แพลตฟอร์ม
+                        </h3>
+                        <button onclick="resetSectionToDefault('profile')" class="px-2 py-1 rounded-lg bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-[11px] text-zinc-300 hover:text-[#34D399] flex items-center gap-1 transition" title="คืนค่าข้อมูลคู่สนทนาเริ่มต้น">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3 text-[#10B981]"></i>
+                            <span>ค่าเริ่มต้น</span>
+                        </button>
+                    </div>
+
+                    <!-- Avatar Upload -->
+                    <div class="flex items-center gap-4">
+                        <div class="relative group">
+                            <img id="previewAvatarSetting" src="" alt="Avatar" class="w-16 h-16 rounded-full object-cover border-2 border-[#10B981] bg-[#0B0F0D]">
+                            <label class="absolute inset-0 bg-black/60 rounded-full opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition">
+                                <i data-lucide="camera" class="w-5 h-5 text-white"></i>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+                            </label>
+                        </div>
+                        <div class="flex-1 space-y-1.5">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-xs font-medium text-white cursor-pointer transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5 text-[#10B981]"></i>
+                                <span>อัปโหลดรูปโปรไฟล์</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+                            </label>
+                            <p class="text-[11px] text-zinc-400">แนะนำรูปสี่เหลี่ยมจัตุรัส ชัดเจน</p>
+                        </div>
+                    </div>
+
+                    <!-- Contact Name -->
+                    <div class="space-y-1">
+                        <label class="text-xs text-zinc-400">ชื่อคู่สนทนา (Display Name)</label>
+                        <input type="text" id="inputContactName" oninput="updateProfileSetting('name', this.value)" class="w-full bg-[#0B0F0D] border border-[#22312A] rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-[#10B981] select-text">
+                    </div>
+
+                    <!-- Contact Handle / Status -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-xs text-zinc-400">สถานะ / คำอธิบายใต้ชื่อ</label>
+                            <input type="text" id="inputContactStatus" oninput="updateProfileSetting('status', this.value)" class="w-full bg-[#0B0F0D] border border-[#22312A] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#10B981] select-text">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs text-zinc-400">Instagram Username</label>
+                            <input type="text" id="inputContactHandle" oninput="updateProfileSetting('handle', this.value)" class="w-full bg-[#0B0F0D] border border-[#22312A] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#10B981] select-text">
+                        </div>
+                    </div>
+
+                    <!-- Active Online Dot & Verified Badge -->
+                    <div class="flex items-center justify-between pt-1">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="chkActiveDot" onchange="updateProfileSetting('isOnline', this.checked)" class="w-4 h-4 accent-[#10B981] rounded">
+                            <span class="text-xs text-zinc-300">จุดสีเขียวออนไลน์ (Active)</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="chkVerified" onchange="updateProfileSetting('isVerified', this.checked)" class="w-4 h-4 accent-[#10B981] rounded">
+                            <span class="text-xs text-zinc-300">ติ๊กถูกสีฟ้า (Verified)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2. Playback & Animation Settings -->
+                <div class="bg-[#16201B] border border-[#22312A] rounded-2xl p-4 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#34D399] flex items-center gap-1.5">
+                            <i data-lucide="zap" class="w-4 h-4"></i>
+                            แอนิเมชันแชท & เสียงเอฟเฟกต์
+                        </h3>
+                        <button onclick="resetSectionToDefault('playback')" class="px-2 py-1 rounded-lg bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-[11px] text-zinc-300 hover:text-[#34D399] flex items-center gap-1 transition" title="คืนค่าแอนิเมชันและเสียงเริ่มต้น">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3 text-[#10B981]"></i>
+                            <span>ค่าเริ่มต้น</span>
+                        </button>
+                    </div>
+
+                    <!-- Animation Style Selector -->
+                    <div class="space-y-1">
+                        <label class="text-xs text-zinc-400">รูปแบบแอนิเมชันข้อความเด้ง</label>
+                        <select id="selectAnimStyle" onchange="updatePlaybackSetting('animStyle', this.value)" class="w-full bg-[#0B0F0D] border border-[#22312A] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#10B981]">
+                            <option value="spring">Pop Spring (เด้งนุ่มสมจริง — ค่าเริ่มต้น)</option>
+                            <option value="slide">Slide Up Smooth (เลื่อนขึ้นนุ่มนวล)</option>
+                            <option value="elastic">Elastic Zoom (ขยายเด้งดึ๋ง)</option>
+                        </select>
+                    </div>
+
+                    <label class="flex items-center justify-between cursor-pointer">
+                        <div>
+                            <div class="text-xs font-medium text-zinc-200">จำลองกำลังพิมพ์ก่อนข้อความเด้ง</div>
+                            <div class="text-[11px] text-zinc-400">ขึ้นจุดกำลังพิมพ์ (...) ก่อนข้อความอีกฝั่งเด้ง</div>
+                        </div>
+                        <input type="checkbox" id="chkAutoTyping" onchange="updatePlaybackSetting('autoTyping', this.checked)" class="w-4 h-4 accent-[#10B981]">
+                    </label>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-zinc-400">ความเร็วจำลองการพิมพ์</span>
+                            <span id="lblTypingDelay" class="text-[#34D399] font-semibold">650 ms</span>
+                        </div>
+                        <input type="range" id="rangeTypingDelay" min="250" max="1800" step="50" value="650" oninput="updatePlaybackSetting('typingDelay', Number(this.value))" class="w-full">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="chkShowSeen" onchange="updatePlaybackSetting('showSeen', this.checked)" class="w-4 h-4 accent-[#10B981]">
+                            <span class="text-xs text-zinc-300">แสดง "อ่านแล้ว"</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="chkAutoScroll" onchange="updatePlaybackSetting('autoScroll', this.checked)" class="w-4 h-4 accent-[#10B981]">
+                            <span class="text-xs text-zinc-300">เลื่อนแชทอัตโนมัติ</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3. Phone Status Bar & Frame -->
+                <div class="bg-[#16201B] border border-[#22312A] rounded-2xl p-4 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#34D399] flex items-center gap-1.5">
+                            <i data-lucide="smartphone" class="w-4 h-4"></i>
+                            หน้าจอมือถือ & แถบสถานะ
+                        </h3>
+                        <button onclick="resetSectionToDefault('device')" class="px-2 py-1 rounded-lg bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-[11px] text-zinc-300 hover:text-[#34D399] flex items-center gap-1 transition" title="คืนค่าหน้าจอมือถือเริ่มต้น">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3 text-[#10B981]"></i>
+                            <span>ค่าเริ่มต้น</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-xs text-zinc-400">เวลาบนหน้าจอ</label>
+                            <input type="text" id="inputPhoneTime" value="21:45" oninput="updateDeviceSetting('time', this.value)" class="w-full bg-[#0B0F0D] border border-[#22312A] rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#10B981] select-text">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs text-zinc-400">แบตเตอรี่ (%)</label>
+                            <input type="number" id="inputBattery" min="1" max="100" value="88" oninput="updateDeviceSetting('battery', this.value)" class="w-full bg-[#0B0F0D] border border-[#22312A] rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-[#10B981] select-text">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="chkShowFrame" checked onchange="updateDeviceSetting('showFrame', this.checked)" class="w-4 h-4 accent-[#10B981]">
+                            <span class="text-xs text-zinc-300">แสดงขอบเครื่องมือถือ & Dynamic Island</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 3: THEME & BACKGROUND CUSTOMIZATION ==================== -->
+            <div id="panel-theme" class="hidden flex-1 overflow-y-auto p-4 space-y-4">
+
+                <!-- 1. Preset Themes -->
+                <div class="bg-[#16201B] border border-[#22312A] rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#34D399] flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            ธีมสำเร็จรูป (Presets)
+                        </h3>
+                        <button onclick="resetSectionToDefault('theme')" class="px-2 py-1 rounded-lg bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-[11px] text-zinc-300 hover:text-[#34D399] flex items-center gap-1 transition" title="คืนค่าธีมและสีเริ่มต้น">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3 text-[#10B981]"></i>
+                            <span>ค่าเริ่มต้น</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="applyThemePreset('emeraldNeon')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#10B981]/50 text-left transition">
+                            <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-[#10B981] to-[#34D399] border border-white/20 shrink-0"></span>
+                            <div>
+                                <div class="text-xs font-semibold text-white">Overflow Green</div>
+                                <div class="text-[10px] text-[#34D399]">ค่าเริ่มต้น (มรกต)</div>
+                            </div>
+                        </button>
+                        <button onclick="applyThemePreset('messengerDark')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-left transition">
+                            <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-[#0084FF] to-[#18191A] border border-white/20 shrink-0"></span>
+                            <div>
+                                <div class="text-xs font-semibold text-white">Messenger Dark</div>
+                                <div class="text-[10px] text-zinc-400">โหมดมืดมาตรฐาน</div>
+                            </div>
+                        </button>
+                        <button onclick="applyThemePreset('messengerLight')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-left transition">
+                            <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-[#0084FF] to-[#00C6FF] border border-white/20 shrink-0"></span>
+                            <div>
+                                <div class="text-xs font-semibold text-white">Classic Light</div>
+                                <div class="text-[10px] text-zinc-400">สว่างมาตรฐาน</div>
+                            </div>
+                        </button>
+                        <button onclick="applyThemePreset('igMidnight')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-left transition">
+                            <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-[#7C3AED] via-[#EC4899] to-[#F97316] border border-white/20 shrink-0"></span>
+                            <div>
+                                <div class="text-xs font-semibold text-white">IG Gradient</div>
+                                <div class="text-[10px] text-zinc-400">ไล่สีไอจีสุดฮิต</div>
+                            </div>
+                        </button>
+                        <button onclick="applyThemePreset('lovePink')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-left transition">
+                            <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-[#FF4D8D] to-[#FFB6C1] border border-white/20 shrink-0"></span>
+                            <div>
+                                <div class="text-xs font-semibold text-white">Love Pink</div>
+                                <div class="text-[10px] text-zinc-400">ธีมความรักหวานๆ</div>
+                            </div>
+                        </button>
+                        <button onclick="applyThemePreset('pureBlack')" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-left transition">
+                            <span class="w-6 h-6 rounded-full bg-gradient-to-tr from-[#27272A] to-[#000000] border border-white/20 shrink-0"></span>
+                            <div>
+                                <div class="text-xs font-semibold text-white">OLED Pitch Black</div>
+                                <div class="text-[10px] text-zinc-400">ดำสนิทประหยัดสายตา</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Custom Background Image Upload -->
+                <div class="bg-[#16201B] border border-[#22312A] rounded-2xl p-4 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#34D399] flex items-center gap-1.5">
+                            <i data-lucide="image" class="w-4 h-4"></i>
+                            รูปภาพพื้นหลังแชท (Wallpaper)
+                        </h3>
+                        <button onclick="resetSectionToDefault('wallpaper')" class="px-2 py-1 rounded-lg bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-[11px] text-zinc-300 hover:text-[#34D399] flex items-center gap-1 transition" title="ลบรูปพื้นหลังและคืนค่าความเบลอ/ความมืด">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3 text-[#10B981]"></i>
+                            <span>ค่าเริ่มต้น</span>
+                        </button>
+                    </div>
+
+                    <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-[#22312A] hover:border-[#10B981] rounded-xl cursor-pointer bg-[#0B0F0D] transition overflow-hidden relative">
+                        <div class="flex flex-col items-center justify-center text-center px-3">
+                            <i data-lucide="upload-cloud" class="w-6 h-6 text-[#10B981] mb-1"></i>
+                            <span class="text-xs font-medium text-zinc-200">อัปโหลดรูปภาพพื้นหลัง (BG Pic)</span>
+                            <span class="text-[10px] text-zinc-400">ปรับความเบลอและความมืดได้ด้านล่าง</span>
+                        </div>
+                        <input type="file" id="bgImageInput" accept="image/*" class="hidden" onchange="handleBgImageUpload(event)">
+                    </label>
+
+                    <!-- Blur & Dim Sliders -->
+                    <div class="space-y-2.5 pt-1">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-zinc-400">ความเบลอพื้นหลัง (Blur)</span>
+                                <span id="lblBgBlur" class="text-zinc-200 font-medium">0 px</span>
+                            </div>
+                            <input type="range" id="rangeBgBlur" min="0" max="20" step="1" value="0" oninput="updateThemeColor('bgBlur', Number(this.value))" class="w-full">
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-zinc-400">ความมืดทับพื้นหลัง (Dim Overlay)</span>
+                                <span id="lblBgDim" class="text-zinc-200 font-medium">0%</span>
+                            </div>
+                            <input type="range" id="rangeBgDim" min="0" max="85" step="5" value="0" oninput="updateThemeColor('bgDim', Number(this.value))" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Custom Color Pickers -->
+                <div class="bg-[#16201B] border border-[#22312A] rounded-2xl p-4 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-[#34D399] flex items-center gap-1.5">
+                            <i data-lucide="pipette" class="w-4 h-4"></i>
+                            ปรับแต่งสีเฉพาะจุด
+                        </h3>
+                        <button onclick="resetSectionToDefault('theme')" class="px-2 py-1 rounded-lg bg-[#0B0F0D] hover:bg-[#1E2B24] border border-[#22312A] text-[11px] text-zinc-300 hover:text-[#34D399] flex items-center gap-1 transition">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3 text-[#10B981]"></i>
+                            <span>ค่าเริ่มต้น</span>
+                        </button>
+                    </div>
+
+                    <!-- Chrome Mode Toggle -->
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-zinc-300">โทนสีแถบบน/ล่างของแอป</span>
+                        <div class="flex bg-[#0B0F0D] p-1 rounded-xl border border-[#22312A]">
+                            <button onclick="updateThemeColor('chromeMode', 'light')" id="btnChromeLight" class="px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-400">สว่าง</button>
+                            <button onclick="updateThemeColor('chromeMode', 'dark')" id="btnChromeDark" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#10B981] text-white">มืด</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <!-- Chat BG Color -->
+                        <div class="bg-[#0B0F0D] p-2.5 rounded-xl border border-[#22312A] flex items-center justify-between">
+                            <span class="text-xs text-zinc-300">สีพื้นหลังแชท</span>
+                            <input type="color" id="pickerBgColor" value="#09120E" oninput="updateThemeColor('bgColor', this.value)" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                        </div>
+
+                        <!-- My Bubble Color -->
+                        <div class="bg-[#0B0F0D] p-2.5 rounded-xl border border-[#22312A] flex items-center justify-between">
+                            <span class="text-xs text-zinc-300">กล่องแชทเรา</span>
+                            <input type="color" id="pickerMyBubble" value="#10B981" oninput="updateThemeColor('myBubble', this.value)" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                        </div>
+
+                        <!-- My Text Color -->
+                        <div class="bg-[#0B0F0D] p-2.5 rounded-xl border border-[#22312A] flex items-center justify-between">
+                            <span class="text-xs text-zinc-300">ตัวอักษรเรา</span>
+                            <input type="color" id="pickerMyText" value="#FFFFFF" oninput="updateThemeColor('myText', this.value)" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                        </div>
+
+                        <!-- Their Bubble Color -->
+                        <div class="bg-[#0B0F0D] p-2.5 rounded-xl border border-[#22312A] flex items-center justify-between">
+                            <span class="text-xs text-zinc-300">กล่องอีกฝั่ง</span>
+                            <input type="color" id="pickerTheirBubble" value="#1B2822" oninput="updateThemeColor('theirBubble', this.value)" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                        </div>
+
+                        <!-- Their Text Color -->
+                        <div class="bg-[#0B0F0D] p-2.5 rounded-xl border border-[#22312A] flex items-center justify-between">
+                            <span class="text-xs text-zinc-300">ตัวอักษรอีกฝั่ง</span>
+                            <input type="color" id="pickerTheirText" value="#F4F4F5" oninput="updateThemeColor('theirText', this.value)" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0">
+                        </div>
+
+                        <!-- Gradient Toggle -->
+                        <label class="bg-[#0B0F0D] p-2.5 rounded-xl border border-[#22312A] flex items-center justify-between cursor-pointer">
+                            <span class="text-xs text-zinc-300">ไล่สีกล่องแชท</span>
+                            <input type="checkbox" id="chkUseGradient" onchange="updateThemeColor('useGradient', this.checked)" class="w-4 h-4 accent-[#10B981]">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Studio Panel Credit & Global Reset Footer -->
+            <div class="px-4 py-2.5 bg-[#0B0F0D] border-t border-[#22312A] flex items-center justify-between text-[11px] text-zinc-400">
+                <button onclick="openResetAllModal()" class="text-zinc-400 hover:text-red-400 flex items-center gap-1 transition">
+                    <i data-lucide="rotate-ccw" class="w-3 h-3 text-[#10B981]"></i>
+                    <span>รีเซ็ตทั้งหมดเป็นค่าเริ่มต้น</span>
+                </button>
+                <span>Made By <strong class="text-[#34D399]">Overflow</strong></span>
+            </div>
+        </aside>
+
+        <!-- ==================== RIGHT STAGE: LIVE INTERACTIVE PHONE SIMULATOR ==================== -->
+        <section class="flex-1 studio-stage-bg flex flex-col items-center justify-between p-4 sm:p-6 relative min-h-[calc(100vh-3.5rem)] overflow-y-auto">
+
+            <!-- Top Stage Status Pill -->
+            <div id="stageTopHint" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#111815]/90 border border-[#22312A] backdrop-blur-md text-xs text-zinc-300 shadow-lg mb-3">
+                <kbd class="px-2 py-0.5 rounded bg-[#0B0F0D] border border-[#22312A] text-[#34D399] font-mono text-[11px] font-bold shadow-inner">SPACEBAR</kbd>
+                <span>กดเพื่อเด้งแชทถัดไป</span>
+                <span class="text-zinc-600">|</span>
+                <span id="stageProgressText" class="font-semibold text-white">0 / 0</span>
+            </div>
+
+            <!-- ==================== PHONE MOCKUP CONTAINER ==================== -->
+            <div id="phoneMockup" class="phone-shell relative w-[360px] sm:w-[385px] h-[720px] max-h-[78vh] rounded-[46px] bg-black overflow-hidden flex flex-col shrink-0">
+
+                <!-- Dynamic Island / Notch -->
+                <div id="phoneNotch" class="w-full pt-2.5 pb-1 px-6 flex items-center justify-between z-20 shrink-0 transition-colors duration-300">
+                    <span id="displayPhoneTime" class="text-[12px] font-semibold tracking-tight">21:45</span>
+
+                    <!-- Dynamic Island Pill -->
+                    <div id="dynamicIslandPill" class="w-24 h-6 bg-black rounded-full flex items-center justify-end px-2 border border-zinc-800/80 shadow-inner">
+                        <div class="w-2.5 h-2.5 rounded-full bg-[#111827] border border-zinc-700/60"></div>
+                    </div>
+
+                    <!-- Signal / Wifi / Battery -->
+                    <div class="flex items-center gap-1.5 text-[11px]">
+                        <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                        <div class="flex items-center gap-0.5">
+                            <span id="displayBatteryText" class="text-[10px] font-semibold">88%</span>
+                            <div class="w-5 h-2.5 rounded-[3px] border border-current p-[1px] flex items-center">
+                                <div id="displayBatteryFill" class="h-full bg-current rounded-[1px]" style="width: 88%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== CHAT APP HEADER ==================== -->
+                <div id="chatHeader" class="px-3.5 py-2.5 flex items-center justify-between border-b z-20 shrink-0 backdrop-blur-md transition-colors duration-300">
+                    <!-- Left: Back + Avatar + Name -->
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <button onclick="stepBackMessage()" title="ย้อนกลับ 1 ข้อความ" class="p-1 -ml-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition">
+                            <i id="headerBackIcon" data-lucide="chevron-left" class="w-6 h-6 text-[#0084FF]"></i>
+                        </button>
+
+                        <div class="relative shrink-0">
+                            <img id="displayChatAvatar" src="" alt="Profile" class="w-9 h-9 rounded-full object-cover border border-black/10">
+                            <span id="displayOnlineDot" class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#31A24C] ring-2 ring-white"></span>
+                        </div>
+
+                        <div class="flex flex-col min-w-0">
+                            <div class="flex items-center gap-1">
+                                <span id="displayChatName" class="font-semibold text-[14px] leading-tight truncate">ชิ่อผู้สนทนา</span>
+                                <!-- Verified Badge -->
+                                <svg id="displayVerifiedBadge" class="hidden w-3.5 h-3.5 text-[#0084FF] shrink-0 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/></svg>
+                            </div>
+                            <span id="displayChatStatus" class="text-[11px] opacity-65 leading-tight truncate">กำลังใช้งาน</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: Platform Action Icons -->
+                    <div id="headerActionIcons" class="flex items-center gap-3 shrink-0">
+                        <!-- Rendered dynamically for Messenger vs Instagram -->
+                    </div>
+                </div>
+
+                <!-- ==================== CHAT CANVAS & WALLPAPER ==================== -->
+                <div class="relative flex-1 overflow-hidden flex flex-col">
+                    <!-- Background Color Layer -->
+                    <div id="chatBgColorLayer" class="absolute inset-0 transition-colors duration-300"></div>
+
+                    <!-- Background Image Layer -->
+                    <div id="chatBgImageLayer" class="absolute inset-0 bg-cover bg-center transition-all duration-300 hidden"></div>
+
+                    <!-- Dim Overlay Layer -->
+                    <div id="chatBgDimLayer" class="absolute inset-0 bg-black pointer-events-none transition-opacity duration-300" style="opacity: 0;"></div>
+
+                    <!-- Scrollable Messages Stream -->
+                    <div id="chatMessagesContainer" class="relative z-10 flex-1 overflow-y-auto px-3.5 py-4 flex flex-col gap-1.5 scroll-smooth">
+                        <!-- Messages will pop in here -->
+                    </div>
+                </div>
+
+                <!-- ==================== BOTTOM CHAT INPUT BAR ==================== -->
+                <div id="chatFooterBar" class="px-3 py-2.5 flex items-center gap-2 z-20 shrink-0 backdrop-blur-md transition-colors duration-300">
+                    <!-- Rendered dynamically for Messenger vs Instagram -->
+                </div>
+
+                <!-- Home Indicator Bar -->
+                <div id="phoneHomeIndicator" class="pb-2 pt-1 flex justify-center shrink-0 transition-colors duration-300">
+                    <div class="w-32 h-1 rounded-full bg-current opacity-30"></div>
+                </div>
+            </div>
+
+            <!-- ==================== PLAYBACK CONTROLLER DOCK ==================== -->
+            <div id="playbackDock" class="mt-4 flex flex-wrap items-center justify-center gap-2 bg-[#111815]/95 border border-[#22312A] px-3.5 py-2.5 rounded-2xl shadow-2xl backdrop-blur-md">
+                <button onclick="resetPlayback()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#22312A] text-xs font-medium text-zinc-200 transition" title="เริ่มใหม่จากศูนย์ (R)">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    <span>เริ่มใหม่</span>
+                </button>
+
+                <button onclick="stepBackMessage()" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#22312A] text-xs font-medium text-zinc-200 transition" title="ย้อนกลับ 1 ข้อความ (ลูกศรซ้าย)">
+                    <i data-lucide="undo-2" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    <span>ย้อนกลับ</span>
+                </button>
+
+                <!-- Primary Next Message Trigger -->
+                <button onclick="triggerNextMessage()" id="btnNextMessage" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#22C55E] hover:brightness-110 active:scale-95 text-white font-semibold text-xs sm:text-sm shadow-[0_0_22px_rgba(16,185,129,0.45)] transition">
+                    <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                    <span>ข้อความถัดไป (Spacebar)</span>
+                </button>
+
+                <button onclick="showAllMessages()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#22312A] text-xs font-medium text-zinc-200 transition" title="แสดงข้อความทั้งหมดทันที">
+                    <i data-lucide="fast-forward" class="w-3.5 h-3.5 text-[#10B981]"></i>
+                    <span>แสดงทั้งหมด</span>
+                </button>
+            </div>
+
+            <!-- Subtle Bottom Watermark -->
+            <div class="mt-2.5 text-[11px] text-zinc-500/90">
+                Made By <span class="text-[#34D399] font-semibold">Overflow</span> • ChatMakerFLow Studio
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== BULK SCRIPT IMPORTER MODAL ==================== -->
+    <div id="bulkModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#111815] border border-[#22312A] rounded-2xl w-full max-w-lg p-5 space-y-4 shadow-2xl anim-fade-up">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-4 h-4 text-[#10B981]"></i>
+                    วางสคริปต์บทสนทนารวดเดียว
+                </h3>
+                <button onclick="closeBulkModal()" class="p-1 rounded-lg hover:bg-[#16201B] text-zinc-400">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="text-xs text-zinc-400 space-y-1 bg-[#0B0F0D] p-3 rounded-xl border border-[#22312A]">
+                <p class="font-medium text-zinc-200">รูปแบบการพิมพ์แต่ละบรรทัด:</p>
+                <p>• <code class="text-[#34D399]">เรา: สวัสดีครับทำไรอยู่</code> → ข้อความฝั่งเรา (ขวา)</p>
+                <p>• <code class="text-sky-400">เขา: กำลังดูซีรีส์อยู่เลย</code> → ข้อความอีกฝั่ง (ซ้าย)</p>
+                <p>• <code class="text-amber-400">เวลา: วันนี้ 21:30</code> → แถบคั่นเวลา</p>
+            </div>
+
+            <textarea id="bulkScriptTextarea" rows="7" placeholder="เวลา: วันนี้ 21:30&#10;เขา: คืนนี้ว่างมั้ย&#10;เรา: ว่างครับ มีอะไรรึเปล่า?&#10;เขา: ไปหาอะไรกินกัน หิวมากกก 🥺&#10;เรา: จัดไป เดี๋ยวอีก 15 นาทีไปรับหน้าบ้าน!" class="w-full bg-[#0B0F0D] border border-[#22312A] rounded-xl p-3 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-[#10B981] select-text leading-relaxed"></textarea>
+
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="closeBulkModal()" class="px-4 py-2 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] text-xs text-zinc-300">
+                    ยกเลิก
+                </button>
+                <button onclick="processBulkScript(false)" class="px-4 py-2 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] border border-[#10B981]/40 text-xs font-medium text-[#34D399]">
+                    เพิ่มต่อท้ายสคริปต์เดิม
+                </button>
+                <button onclick="processBulkScript(true)" class="px-4 py-2 rounded-xl bg-[#10B981] hover:brightness-110 text-xs font-semibold text-white">
+                    แทนที่สคริปต์ทั้งหมด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== EDIT SINGLE MESSAGE MODAL ==================== -->
+    <div id="editMessageModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#111815] border border-[#22312A] rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl anim-fade-up">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-white">แก้ไขข้อความ</h3>
+                <button onclick="closeEditModal()" class="p-1 rounded-lg hover:bg-[#16201B] text-zinc-400">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex bg-[#0B0F0D] p-1 rounded-xl border border-[#22312A]">
+                    <button type="button" id="editSenderThem" onclick="setEditModalSender('them')" class="flex-1 py-1.5 rounded-lg text-xs font-medium">อีกฝั่ง (ซ้าย)</button>
+                    <button type="button" id="editSenderMe" onclick="setEditModalSender('me')" class="flex-1 py-1.5 rounded-lg text-xs font-medium">ฝั่งเรา (ขวา)</button>
+                </div>
+
+                <textarea id="editMessageText" rows="3" class="w-full bg-[#0B0F0D] border border-[#22312A] rounded-xl p-3 text-sm text-white focus:outline-none focus:border-[#10B981] select-text"></textarea>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl bg-[#16201B] text-xs text-zinc-300">ยกเลิก</button>
+                <button onclick="saveEditedMessage()" class="px-4 py-2 rounded-xl bg-[#10B981] text-xs font-semibold text-white">บันทึกการแก้ไข</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CONFIRM RESET ALL TO DEFAULT MODAL ==================== -->
+    <div id="resetAllModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#111815] border border-[#22312A] rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl anim-fade-up">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#10B981]/15 border border-[#10B981]/30 flex items-center justify-center shrink-0">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5 text-[#34D399]"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-base text-white">คืนค่าเริ่มต้นทั้งหมด (Default)?</h3>
+                    <p class="text-xs text-zinc-400">การตั้งค่าทุกอย่าง บทสนทนา ธีม และรูปพื้นหลังจะกลับสู่ค่าโรงงานเริ่มต้น</p>
+                </div>
+            </div>
+
+            <div class="bg-[#0B0F0D] border border-[#22312A] rounded-xl p-3 text-xs text-zinc-300 space-y-1">
+                <div>• รีเซ็ตสคริปต์บทสนทนาเป็นตัวอย่างเริ่มต้น</div>
+                <div>• คืนค่าโปรไฟล์ แพลตฟอร์ม เวลา และแบตเตอรี่</div>
+                <div>• รีเซ็ตธีมสีเป็น <strong>Overflow Green</strong> และลบรูปพื้นหลังที่อัปโหลด</div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="closeResetAllModal()" class="px-4 py-2 rounded-xl bg-[#16201B] hover:bg-[#1E2B24] text-xs text-zinc-300 transition">
+                    ยกเลิก
+                </button>
+                <button onclick="confirmResetAllToDefault()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-[#10B981] to-[#22C55E] hover:brightness-110 text-xs font-semibold text-white shadow-lg transition">
+                    ยืนยันคืนค่าเริ่มต้นทั้งหมด
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        const STORAGE_KEY = 'chatmakerflow_v1';
+
+        // Default SVG Avatar Data URI
+        const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+                <defs>
+                    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#10B981"/>
+                        <stop offset="100%" stop-color="#06B6D4"/>
+                    </linearGradient>
+                </defs>
+                <rect width="120" height="120" fill="url(#g)"/>
+                <circle cx="60" cy="46" r="22" fill="#FFF" fill-opacity="0.92"/>
+                <path d="M22 108c0-21 17-34 38-34s38 13 38 34" fill="#FFF" fill-opacity="0.92"/>
+            </svg>
+        `);
+
+        // Sample Conversation Script
+        const SAMPLE_SCRIPT = [
+            { id: 'm1', type: 'timestamp', sender: 'system', text: 'วันนี้ 21:40' },
+            { id: 'm2', type: 'text', sender: 'them', text: 'เธอ นอนยังอ่ะ 🥺' },
+            { id: 'm3', type: 'text', sender: 'me', text: 'ยังเลยครับ นั่งตัดคลิปอยู่ มีอะไรรึเปล่า?' },
+            { id: 'm4', type: 'text', sender: 'them', text: 'พรุ่งนี้ว่างมั้ย อยากชวนไปคาเฟ่เปิดใหม่แถวอารีย์ ✨' },
+            { id: 'm5', type: 'text', sender: 'me', text: 'ว่างสิ! เดี๋ยวพรุ่งนี้บ่ายโมงเข้าไปรับนะ 🚗💨' },
+            { id: 'm6', type: 'text', sender: 'them', text: 'เย้ น่ารักที่สุดเลยย ❤️' }
+        ];
+
+        // Theme Presets Dictionary
+        const THEME_PRESETS = {
+            emeraldNeon: {
+                chromeMode: 'dark',
+                bgColor: '#09120E',
+                myBubble: '#10B981',
+                myText: '#FFFFFF',
+                theirBubble: '#1B2822',
+                theirText: '#F4F4F5',
+                useGradient: true
+            },
+            messengerDark: {
+                chromeMode: 'dark',
+                bgColor: '#000000',
+                myBubble: '#0084FF',
+                myText: '#FFFFFF',
+                theirBubble: '#262629',
+                theirText: '#F4F4F5',
+                useGradient: false
+            },
+            messengerLight: {
+                chromeMode: 'light',
+                bgColor: '#FFFFFF',
+                myBubble: '#0084FF',
+                myText: '#FFFFFF',
+                theirBubble: '#E4E6EB',
+                theirText: '#050505',
+                useGradient: false
+            },
+            igMidnight: {
+                chromeMode: 'dark',
+                bgColor: '#000000',
+                myBubble: '#7C3AED',
+                myText: '#FFFFFF',
+                theirBubble: '#262626',
+                theirText: '#FAFAFA',
+                useGradient: true
+            },
+            lovePink: {
+                chromeMode: 'light',
+                bgColor: '#FFF0F5',
+                myBubble: '#FF4D8D',
+                myText: '#FFFFFF',
+                theirBubble: '#FFE4EC',
+                theirText: '#4A1525',
+                useGradient: false
+            },
+            pureBlack: {
+                chromeMode: 'dark',
+                bgColor: '#000000',
+                myBubble: '#27272A',
+                myText: '#FFFFFF',
+                theirBubble: '#18181B',
+                theirText: '#E4E4E7',
+                useGradient: false
+            }
+        };
+
+        // Factory Default State Blueprint
+        function getDefaultState() {
+            return {
+                platform: 'messenger',
+                soundEnabled: true,
+                theaterMode: false,
+                composerSender: 'me',
+                profile: {
+                    name: 'ชิ่อผู้สนทนา',
+                    status: 'กำลังใช้งาน',
+                    handle: 'username.name_',
+                    avatar: DEFAULT_AVATAR,
+                    isOnline: true,
+                    isVerified: false
+                },
+                device: {
+                    time: '21:45',
+                    battery: 88,
+                    showFrame: true
+                },
+                playback: {
+                    visibleCount: 2,
+                    animStyle: 'spring',
+                    autoTyping: true,
+                    typingDelay: 650,
+                    showSeen: true,
+                    autoScroll: true,
+                    isTypingActive: false
+                },
+                theme: {
+                    chromeMode: 'dark',
+                    bgColor: '#09120E',
+                    bgImage: '',
+                    bgBlur: 0,
+                    bgDim: 0,
+                    myBubble: '#10B981',
+                    myText: '#FFFFFF',
+                    theirBubble: '#1B2822',
+                    theirText: '#F4F4F5',
+                    useGradient: true
+                },
+                messages: JSON.parse(JSON.stringify(SAMPLE_SCRIPT))
+            };
+        }
+
+        let state = getDefaultState();
+        let typingTimeoutId = null;
+        let splashTimeoutId = null;
+        let editingMessageId = null;
+        let editModalSender = 'me';
+        let audioCtx = null;
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadStateFromStorage();
+            syncControlsWithState();
+            renderAll();
+
+            splashTimeoutId = setTimeout(() => {
+                dismissSplashScreen();
+            }, 1600);
+        });
+
+        function dismissSplashScreen() {
+            if (splashTimeoutId) clearTimeout(splashTimeoutId);
+            const splash = document.getElementById('splashScreen');
+            if (splash && !splash.classList.contains('hidden')) {
+                splash.style.opacity = '0';
+                splash.style.transform = 'scale(1.04)';
+                setTimeout(() => {
+                    splash.classList.add('hidden');
+                }, 650);
+            }
+        }
+
+        function replaySplashScreen() {
+            const splash = document.getElementById('splashScreen');
+            const bar = document.getElementById('splashProgressBar');
+            if (!splash) return;
+            splash.classList.remove('hidden');
+            splash.style.opacity = '1';
+            splash.style.transform = 'scale(1)';
+            if (bar) {
+                bar.classList.remove('splash-bar-anim');
+                void bar.offsetWidth;
+                bar.classList.add('splash-bar-anim');
+            }
+            splashTimeoutId = setTimeout(dismissSplashScreen, 1550);
+        }
+
+        // ==================== LOCAL STORAGE PERSISTENCE ====================
+        function saveStateToStorage() {
+            try {
+                const toSave = {
+                    platform: state.platform,
+                    soundEnabled: state.soundEnabled,
+                    profile: state.profile,
+                    device: state.device,
+                    playback: {
+                        animStyle: state.playback.animStyle,
+                        autoTyping: state.playback.autoTyping,
+                        typingDelay: state.playback.typingDelay,
+                        showSeen: state.playback.showSeen,
+                        autoScroll: state.playback.autoScroll
+                    },
+                    theme: state.theme,
+                    messages: state.messages
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+            } catch (e) {
+                console.warn('LocalStorage quota exceeded or unavailable', e);
+            }
+        }
+
+        function loadStateFromStorage() {
+            const defaults = getDefaultState();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.platform = parsed.platform || defaults.platform;
+                    state.soundEnabled = parsed.soundEnabled !== undefined ? parsed.soundEnabled : defaults.soundEnabled;
+                    state.profile = { ...defaults.profile, ...(parsed.profile || {}) };
+                    state.device = { ...defaults.device, ...(parsed.device || {}) };
+                    state.playback = { ...defaults.playback, ...(parsed.playback || {}) };
+                    state.theme = { ...defaults.theme, ...(parsed.theme || {}) };
+                    state.messages = Array.isArray(parsed.messages) && parsed.messages.length > 0
+                        ? parsed.messages
+                        : defaults.messages;
+                } else {
+                    state = defaults;
+                }
+                state.playback.visibleCount = Math.min(2, state.messages.length);
+            } catch (e) {
+                state = defaults;
+            }
+        }
+
+        // ==================== RESET TO DEFAULT SYSTEM (INDIVIDUAL & GLOBAL) ====================
+        function resetSectionToDefault(section) {
+            const defaults = getDefaultState();
+            clearTimeout(typingTimeoutId);
+            state.playback.isTypingActive = false;
+
+            if (section === 'script') {
+                state.messages = defaults.messages;
+                state.playback.visibleCount = Math.min(2, state.messages.length);
+                showToast('คืนค่าสคริปต์บทสนทนาเริ่มต้นแล้ว');
+            } else if (section === 'profile') {
+                state.platform = defaults.platform;
+                state.profile = defaults.profile;
+                showToast('คืนค่าข้อมูลคู่สนทนา & แพลตฟอร์มเริ่มต้นแล้ว');
+            } else if (section === 'playback') {
+                const currentVisible = state.playback.visibleCount;
+                state.playback = { ...defaults.playback, visibleCount: currentVisible };
+                state.soundEnabled = defaults.soundEnabled;
+                showToast('คืนค่าแอนิเมชันและเสียงเอฟเฟกต์เริ่มต้นแล้ว');
+            } else if (section === 'device') {
+                state.device = defaults.device;
+                showToast('คืนค่าหน้าจอมือถือและแถบสถานะเริ่มต้นแล้ว');
+            } else if (section === 'theme') {
+                const keepBgImg = state.theme.bgImage;
+                const keepBlur = state.theme.bgBlur;
+                const keepDim = state.theme.bgDim;
+                state.theme = {
+                    ...defaults.theme,
+                    bgImage: keepBgImg,
+                    bgBlur: keepBlur,
+                    bgDim: keepDim
+                };
+                showToast('คืนค่าธีมและสีเริ่มต้นแล้ว');
+            } else if (section === 'wallpaper') {
+                state.theme.bgImage = '';
+                state.theme.bgBlur = 0;
+                state.theme.bgDim = 0;
+                const bgInput = document.getElementById('bgImageInput');
+                if (bgInput) bgInput.value = '';
+                showToast('ลบรูปพื้นหลังและคืนค่าเอฟเฟกต์เริ่มต้นแล้ว');
+            }
+
+            saveStateToStorage();
+            syncControlsWithState();
+            renderAll();
+        }
+
+        function openResetAllModal() {
+            document.getElementById('resetAllModal').classList.remove('hidden');
+        }
+
+        function closeResetAllModal() {
+            document.getElementById('resetAllModal').classList.add('hidden');
+        }
+
+        function confirmResetAllToDefault() {
+            clearTimeout(typingTimeoutId);
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+
+            state = getDefaultState();
+            const bgInput = document.getElementById('bgImageInput');
+            if (bgInput) bgInput.value = '';
+
+            saveStateToStorage();
+            syncControlsWithState();
+            renderAll();
+            closeResetAllModal();
+            showToast('รีเซ็ตการตั้งค่าทั้งหมดเป็นค่าเริ่มต้นเรียบร้อยแล้ว');
+        }
+
+        // ==================== WEB AUDIO POP SOUND EFFECT ====================
+        function playPopSound(isMe = true) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                const now = audioCtx.currentTime;
+
+                if (isMe) {
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.075);
+                } else {
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(640, now + 0.085);
+                }
+
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.095);
+            } catch (e) {}
+        }
+
+        function syncSoundButtonUI() {
+            const btn = document.getElementById('btnSoundToggle');
+            if (!btn) return;
+            btn.innerHTML = state.soundEnabled
+                ? `<i data-lucide="volume-2" class="w-4 h-4 text-[#10B981]"></i>`
+                : `<i data-lucide="volume-x" class="w-4 h-4 text-zinc-500"></i>`;
+            lucide.createIcons();
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            syncSoundButtonUI();
+            saveStateToStorage();
+            showToast(state.soundEnabled ? 'เปิดเสียงเอฟเฟกต์แชทแล้ว' : 'ปิดเสียงเอฟเฟกต์แชทแล้ว');
+        }
+
+        // ==================== KEYBOARD SHORTCUTS (SPACEBAR TRIGGER) ====================
+        document.addEventListener('keydown', (e) => {
+            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+            const isTypingInForm = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+
+            if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'composerTextInput') {
+                e.preventDefault();
+                addMessageFromComposer();
+                return;
+            }
+
+            if (e.key === 'Escape') {
+                if (!document.getElementById('bulkModal').classList.contains('hidden')) {
+                    closeBulkModal();
+                    return;
+                }
+                if (!document.getElementById('editMessageModal').classList.contains('hidden')) {
+                    closeEditModal();
+                    return;
+                }
+                if (!document.getElementById('resetAllModal').classList.contains('hidden')) {
+                    closeResetAllModal();
+                    return;
+                }
+                if (state.theaterMode) {
+                    toggleTheaterMode();
+                    return;
+                }
+            }
+
+            if (isTypingInForm) return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                triggerNextMessage();
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                stepBackMessage();
+            } else if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey) {
+                e.preventDefault();
+                resetPlayback();
+            }
+        });
+
+        // ==================== PLAYBACK ENGINE ====================
+        function triggerNextMessage() {
+            if (state.playback.isTypingActive) {
+                clearTimeout(typingTimeoutId);
+                state.playback.isTypingActive = false;
+                state.playback.visibleCount++;
+                const msg = state.messages[state.playback.visibleCount - 1];
+                playPopSound(msg && msg.sender === 'me');
+                renderChatScreen(true);
+                renderScriptList();
+                return;
+            }
+
+            if (state.playback.visibleCount >= state.messages.length) {
+                showToast('แสดงครบทุกข้อความในสคริปต์แล้ว (กด "เริ่มใหม่" เพื่อเล่นซ้ำ)');
+                return;
+            }
+
+            const nextMsg = state.messages[state.playback.visibleCount];
+
+            if (
+                state.playback.autoTyping &&
+                nextMsg.sender === 'them' &&
+                (nextMsg.type === 'text' || nextMsg.type === 'image')
+            ) {
+                state.playback.isTypingActive = true;
+                renderChatScreen(false);
+
+                typingTimeoutId = setTimeout(() => {
+                    state.playback.isTypingActive = false;
+                    state.playback.visibleCount++;
+                    playPopSound(false);
+                    renderChatScreen(true);
+                    renderScriptList();
+                }, state.playback.typingDelay);
+            } else {
+                state.playback.visibleCount++;
+                playPopSound(nextMsg.sender === 'me');
+                renderChatScreen(true);
+                renderScriptList();
+            }
+        }
+
+        function stepBackMessage() {
+            if (state.playback.isTypingActive) {
+                clearTimeout(typingTimeoutId);
+                state.playback.isTypingActive = false;
+                renderChatScreen(false);
+                return;
+            }
+            if (state.playback.visibleCount > 0) {
+                state.playback.visibleCount--;
+                renderChatScreen(false);
+                renderScriptList();
+            }
+        }
+
+        function resetPlayback() {
+            clearTimeout(typingTimeoutId);
+            state.playback.isTypingActive = false;
+            state.playback.visibleCount = 0;
+            renderChatScreen(false);
+            renderScriptList();
+            showToast('รีเซ็ตหน้าจอแชทแล้ว กด Spacebar เพื่อเริ่มเล่น');
+        }
+
+        function showAllMessages() {
+            clearTimeout(typingTimeoutId);
+            state.playback.isTypingActive = false;
+            state.playback.visibleCount = state.messages.length;
+            renderChatScreen(false);
+            renderScriptList();
+        }
+
+        function jumpToMessageIndex(index) {
+            clearTimeout(typingTimeoutId);
+            state.playback.isTypingActive = false;
+            state.playback.visibleCount = index + 1;
+            renderChatScreen(true);
+            renderScriptList();
+        }
+
+        // ==================== PLATFORM & THEME RENDERING ====================
+        function setPlatform(platform) {
+            state.platform = platform;
+            const btnMsg = document.getElementById('btnPlatformMessenger');
+            const btnIg = document.getElementById('btnPlatformInstagram');
+
+            if (platform === 'messenger') {
+                btnMsg.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-[#0084FF] text-white shadow-sm';
+                btnIg.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-white';
+            } else {
+                btnIg.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F77737] text-white shadow-sm';
+                btnMsg.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-zinc-400 hover:text-white';
+            }
+
+            saveStateToStorage();
+            renderPhoneChrome();
+            renderChatScreen(false);
+        }
+
+        function applyThemePreset(presetKey) {
+            const preset = THEME_PRESETS[presetKey];
+            if (!preset) return;
+            state.theme = {
+                ...state.theme,
+                ...preset
+            };
+            syncControlsWithState();
+            saveStateToStorage();
+            renderPhoneChrome();
+            renderChatScreen(false);
+            showToast('เปลี่ยนธีมแชทเรียบร้อยแล้ว');
+        }
+
+        function updateThemeColor(key, value) {
+            state.theme[key] = value;
+            if (key === 'bgBlur') {
+                document.getElementById('lblBgBlur').textContent = `${value} px`;
+            }
+            if (key === 'bgDim') {
+                document.getElementById('lblBgDim').textContent = `${value}%`;
+            }
+            if (key === 'chromeMode') {
+                syncChromeButtons();
+            }
+            saveStateToStorage();
+            renderPhoneChrome();
+            renderChatScreen(false);
+        }
+
+        function syncChromeButtons() {
+            const isDark = state.theme.chromeMode === 'dark';
+            document.getElementById('btnChromeDark').className = isDark
+                ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#10B981] text-white'
+                : 'px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-400';
+            document.getElementById('btnChromeLight').className = !isDark
+                ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#10B981] text-white'
+                : 'px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-400';
+        }
+
+        function handleBgImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                state.theme.bgImage = e.target.result;
+                saveStateToStorage();
+                renderPhoneChrome();
+                showToast('อัปโหลดรูปภาพพื้นหลังแชทแล้ว');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==================== RENDER PHONE HEADER, FOOTER & WALLPAPER ====================
+        function renderPhoneChrome() {
+            const isDark = state.theme.chromeMode === 'dark';
+            const isMessenger = state.platform === 'messenger';
+
+            const phoneMockup = document.getElementById('phoneMockup');
+            const dynamicIsland = document.getElementById('dynamicIslandPill');
+            if (state.device.showFrame) {
+                phoneMockup.classList.remove('frameless-mode');
+                dynamicIsland.classList.remove('opacity-0');
+            } else {
+                phoneMockup.classList.add('frameless-mode');
+                dynamicIsland.classList.add('opacity-0');
+            }
+
+            const chromeBg = isDark ? 'rgba(13, 19, 16, 0.94)' : 'rgba(255, 255, 255, 0.94)';
+            const chromeText = isDark ? '#F4F4F5' : '#09090B';
+            const borderCol = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+
+            const phoneNotch = document.getElementById('phoneNotch');
+            phoneNotch.style.backgroundColor = chromeBg;
+            phoneNotch.style.color = chromeText;
+            document.getElementById('displayPhoneTime').textContent = state.device.time;
+            document.getElementById('displayBatteryText').textContent = `${state.device.battery}%`;
+            document.getElementById('displayBatteryFill').style.width = `${Math.min(100, Math.max(5, state.device.battery))}%`;
+
+            const homeIndicator = document.getElementById('phoneHomeIndicator');
+            homeIndicator.style.backgroundColor = chromeBg;
+            homeIndicator.style.color = chromeText;
+
+            const chatHeader = document.getElementById('chatHeader');
+            chatHeader.style.backgroundColor = chromeBg;
+            chatHeader.style.color = chromeText;
+            chatHeader.style.borderColor = borderCol;
+
+            document.getElementById('displayChatAvatar').src = state.profile.avatar || DEFAULT_AVATAR;
+            document.getElementById('displayChatName').textContent = state.profile.name || 'ชื่อคู่สนทนา';
+
+            const statusEl = document.getElementById('displayChatStatus');
+            if (isMessenger) {
+                statusEl.textContent = state.profile.status || 'กำลังใช้งาน';
+            } else {
+                statusEl.textContent = state.profile.handle ? `@${state.profile.handle.replace(/^@/, '')}` : state.profile.status;
+            }
+
+            const onlineDot = document.getElementById('displayOnlineDot');
+            onlineDot.style.display = state.profile.isOnline ? 'block' : 'none';
+            onlineDot.style.borderColor = isDark ? '#0D1310' : '#FFFFFF';
+
+            const verifiedBadge = document.getElementById('displayVerifiedBadge');
+            verifiedBadge.style.display = state.profile.isVerified ? 'block' : 'none';
+
+            const backIcon = document.getElementById('headerBackIcon');
+            const headerActions = document.getElementById('headerActionIcons');
+            if (isMessenger) {
+                backIcon.style.color = '#0084FF';
+                headerActions.innerHTML = `
+                    <i data-lucide="phone" class="w-5 h-5 text-[#0084FF] fill-current"></i>
+                    <i data-lucide="video" class="w-5 h-5 text-[#0084FF] fill-current"></i>
+                    <i data-lucide="info" class="w-5 h-5 text-[#0084FF]"></i>
+                `;
+            } else {
+                backIcon.style.color = chromeText;
+                headerActions.innerHTML = `
+                    <i data-lucide="phone" class="w-5 h-5"></i>
+                    <i data-lucide="video" class="w-5 h-5"></i>
+                    <i data-lucide="flag" class="w-4 h-4 opacity-75"></i>
+                `;
+            }
+
+            const bgColorLayer = document.getElementById('chatBgColorLayer');
+            const bgImageLayer = document.getElementById('chatBgImageLayer');
+            const bgDimLayer = document.getElementById('chatBgDimLayer');
+
+            bgColorLayer.style.backgroundColor = state.theme.bgColor;
+
+            if (state.theme.bgImage) {
+                bgImageLayer.style.backgroundImage = `url('${state.theme.bgImage}')`;
+                bgImageLayer.style.filter = `blur(${state.theme.bgBlur}px)`;
+                bgImageLayer.style.transform = state.theme.bgBlur > 0 ? 'scale(1.06)' : 'scale(1)';
+                bgImageLayer.classList.remove('hidden');
+            } else {
+                bgImageLayer.classList.add('hidden');
+            }
+
+            bgDimLayer.style.opacity = (state.theme.bgDim / 100).toString();
+
+            const footerBar = document.getElementById('chatFooterBar');
+            footerBar.style.backgroundColor = chromeBg;
+            footerBar.style.color = chromeText;
+            const pillBg = isDark ? '#1B2822' : '#F0F2F5';
+            const pillText = isDark ? '#A1A1AA' : '#65676B';
+
+            if (isMessenger) {
+                footerBar.innerHTML = `
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-[#0084FF] shrink-0"></i>
+                    <i data-lucide="camera" class="w-5 h-5 text-[#0084FF] shrink-0"></i>
+                    <i data-lucide="image" class="w-5 h-5 text-[#0084FF] shrink-0"></i>
+                    <i data-lucide="mic" class="w-5 h-5 text-[#0084FF] shrink-0"></i>
+                    <div class="flex-1 h-9 rounded-full px-3.5 flex items-center justify-between text-xs" style="background-color: ${pillBg}; color: ${pillText};">
+                        <span>ข้อความ</span>
+                        <i data-lucide="smile" class="w-4 h-4 text-[#0084FF]"></i>
+                    </div>
+                    <i data-lucide="thumbs-up" class="w-5 h-5 text-[#0084FF] fill-current shrink-0"></i>
+                `;
+            } else {
+                footerBar.innerHTML = `
+                    <div class="flex-1 h-10 rounded-full px-2 flex items-center gap-2 border" style="background-color: ${pillBg}; border-color: ${borderCol};">
+                        <div class="w-7 h-7 rounded-full bg-[#3797F0] flex items-center justify-center shrink-0">
+                            <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <span class="flex-1 text-xs" style="color: ${pillText};">ส่งข้อความ...</span>
+                        <i data-lucide="mic" class="w-4 h-4 opacity-75"></i>
+                        <i data-lucide="image" class="w-4 h-4 opacity-75"></i>
+                        <i data-lucide="heart" class="w-4 h-4 opacity-75 mr-1"></i>
+                    </div>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+
+        // ==================== RENDER CHAT MESSAGES STREAM ====================
+        function getAnimationClass(isMe) {
+            const style = state.playback.animStyle || 'spring';
+            if (style === 'slide') return 'anim-slide-up';
+            if (style === 'elastic') return 'anim-elastic-zoom';
+            return isMe ? 'anim-spring-right' : 'anim-spring-left';
+        }
+
+        function renderChatScreen(animateLatest = false) {
+            const container = document.getElementById('chatMessagesContainer');
+            const visibleMessages = state.messages.slice(0, state.playback.visibleCount);
+            const isMessenger = state.platform === 'messenger';
+            const isDark = state.theme.chromeMode === 'dark';
+
+            const progressLabel = `${state.playback.visibleCount} / ${state.messages.length}`;
+            document.getElementById('stageProgressText').textContent = progressLabel;
+            document.getElementById('scriptCounterBadge').textContent = progressLabel;
+
+            let html = '';
+
+            if (!isMessenger && visibleMessages.length <= 3) {
+                html += `
+                    <div class="flex flex-col items-center text-center py-4 mb-2">
+                        <img src="${state.profile.avatar || DEFAULT_AVATAR}" class="w-16 h-16 rounded-full object-cover mb-2 border border-white/15 shadow">
+                        <div class="font-semibold text-sm ${isDark ? 'text-white' : 'text-zinc-900'}">${escapeHtml(state.profile.name)}</div>
+                        <div class="text-[11px] ${isDark ? 'text-zinc-400' : 'text-zinc-500'}">Instagram • ${escapeHtml(state.profile.handle || 'instagram')}</div>
+                        <div class="mt-2 px-3 py-1 rounded-lg text-[11px] font-medium ${isDark ? 'bg-zinc-800 text-zinc-200' : 'bg-zinc-200 text-zinc-800'}">ดูโปรไฟล์</div>
+                    </div>
+                `;
+            }
+
+            let lastMeMsgIndex = -1;
+            visibleMessages.forEach((m, idx) => {
+                if (m.sender === 'me' && (m.type === 'text' || m.type === 'image')) {
+                    lastMeMsgIndex = idx;
+                }
+            });
+
+            visibleMessages.forEach((msg, index) => {
+                const isLatest = animateLatest && index === visibleMessages.length - 1 && !state.playback.isTypingActive;
+                const prevMsg = index > 0 ? visibleMessages[index - 1] : null;
+                const nextMsg = index < visibleMessages.length - 1 ? visibleMessages[index + 1] : null;
+
+                const isSamePrev = prevMsg && prevMsg.sender === msg.sender && prevMsg.type !== 'timestamp';
+                const isSameNext = nextMsg && nextMsg.sender === msg.sender && nextMsg.type !== 'timestamp';
+
+                if (msg.type === 'timestamp') {
+                    html += `
+                        <div class="my-2 text-center ${isLatest ? 'anim-fade-up' : ''}">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${isDark ? 'text-zinc-400 bg-black/35' : 'text-zinc-500 bg-white/70'} backdrop-blur-sm">
+                                ${escapeHtml(msg.text)}
+                            </span>
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (msg.type === 'typing') {
+                    if (index === visibleMessages.length - 1) {
+                        html += renderTypingBubbleHTML();
+                    }
+                    return;
+                }
+
+                if (msg.sender === 'me') {
+                    const bubbleBgStyle = state.theme.useGradient
+                        ? `background: linear-gradient(135deg, ${state.theme.myBubble}, #059669); color: ${state.theme.myText};`
+                        : `background-color: ${state.theme.myBubble}; color: ${state.theme.myText};`;
+
+                    let radiusClass = 'rounded-[20px]';
+                    if (isSamePrev && isSameNext) radiusClass = 'rounded-[20px] rounded-r-[6px]';
+                    else if (isSamePrev && !isSameNext) radiusClass = 'rounded-[20px] rounded-tr-[6px]';
+                    else if (!isSamePrev && isSameNext) radiusClass = 'rounded-[20px] rounded-br-[6px]';
+
+                    const marginTop = isSamePrev ? 'mt-0.5' : 'mt-2';
+                    const animClass = isLatest ? getAnimationClass(true) : '';
+
+                    html += `
+                        <div class="flex flex-col items-end ${marginTop} ${animClass}">
+                            ${msg.type === 'image'
+                                ? `<div class="max-w-[72%] overflow-hidden rounded-2xl shadow-md border border-white/10">
+                                       <img src="${msg.image}" class="w-full h-auto max-h-56 object-cover block">
+                                   </div>`
+                                : `<div class="max-w-[75%] px-3.5 py-2 text-[14px] leading-[1.38] break-words shadow-sm ${radiusClass}" style="${bubbleBgStyle}">
+                                       ${escapeHtml(msg.text)}
+                                   </div>`
+                            }
+                            ${state.playback.showSeen && index === lastMeMsgIndex && !state.playback.isTypingActive
+                                ? `<div class="mt-1 mr-1 flex items-center gap-1 text-[10px] ${isDark ? 'text-zinc-400' : 'text-zinc-500'}">
+                                       ${isMessenger
+                                           ? `<img src="${state.profile.avatar || DEFAULT_AVATAR}" class="w-3.5 h-3.5 rounded-full object-cover" title="อ่านแล้ว">`
+                                           : `<span>อ่านแล้ว</span>`
+                                       }
+                                   </div>`
+                                : ''
+                            }
+                        </div>
+                    `;
+                } else {
+                    const bubbleStyle = `background-color: ${state.theme.theirBubble}; color: ${state.theme.theirText};`;
+
+                    let radiusClass = 'rounded-[20px]';
+                    if (isSamePrev && isSameNext) radiusClass = 'rounded-[20px] rounded-l-[6px]';
+                    else if (isSamePrev && !isSameNext) radiusClass = 'rounded-[20px] rounded-tl-[6px]';
+                    else if (!isSamePrev && isSameNext) radiusClass = 'rounded-[20px] rounded-bl-[6px]';
+
+                    const marginTop = isSamePrev ? 'mt-0.5' : 'mt-2';
+                    const animClass = isLatest ? getAnimationClass(false) : '';
+                    const showAvatar = !isSameNext;
+
+                    html += `
+                        <div class="flex items-end gap-2 ${marginTop} ${animClass}">
+                            <div class="w-7 h-7 shrink-0 flex items-end">
+                                ${showAvatar
+                                    ? `<img src="${state.profile.avatar || DEFAULT_AVATAR}" class="w-7 h-7 rounded-full object-cover shadow-sm">`
+                                    : ''
+                                }
+                            </div>
+                            ${msg.type === 'image'
+                                ? `<div class="max-w-[70%] overflow-hidden rounded-2xl shadow-md border border-black/10">
+                                       <img src="${msg.image}" class="w-full h-auto max-h-56 object-cover block">
+                                   </div>`
+                                : `<div class="max-w-[74%] px-3.5 py-2 text-[14px] leading-[1.38] break-words shadow-sm ${radiusClass}" style="${bubbleStyle}">
+                                       ${escapeHtml(msg.text)}
+                                   </div>`
+                            }
+                        </div>
+                    `;
+                }
+            });
+
+            if (state.playback.isTypingActive) {
+                html += renderTypingBubbleHTML();
+            }
+
+            container.innerHTML = html;
+
+            if (state.playback.autoScroll) {
+                requestAnimationFrame(() => {
+                    container.scrollTop = container.scrollHeight;
+                });
+            }
+        }
+
+        function renderTypingBubbleHTML() {
+            return `
+                <div class="flex items-end gap-2 mt-2 anim-spring-left">
+                    <img src="${state.profile.avatar || DEFAULT_AVATAR}" class="w-7 h-7 rounded-full object-cover shrink-0">
+                    <div class="px-3.5 py-2.5 rounded-[20px] flex items-center gap-1 shadow-sm" style="background-color: ${state.theme.theirBubble};">
+                        <span class="w-2 h-2 rounded-full typing-dot" style="background-color: ${state.theme.theirText};"></span>
+                        <span class="w-2 h-2 rounded-full typing-dot" style="background-color: ${state.theme.theirText};"></span>
+                        <span class="w-2 h-2 rounded-full typing-dot" style="background-color: ${state.theme.theirText};"></span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== SCRIPT BUILDER & CRUD ====================
+        function setComposerSender(sender) {
+            state.composerSender = sender;
+            const btnThem = document.getElementById('composerSenderThem');
+            const btnMe = document.getElementById('composerSenderMe');
+
+            if (sender === 'me') {
+                btnMe.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition bg-[#10B981] text-white shadow';
+                btnThem.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition text-zinc-400 hover:text-white';
+            } else {
+                btnThem.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold transition bg-sky-600 text-white shadow';
+                btnMe.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-medium transition text-zinc-400 hover:text-white';
+            }
+        }
+
+        function handleComposerTypeChange() {
+            const type = document.getElementById('composerType').value;
+            const textGroup = document.getElementById('composerTextGroup');
+            const imgGroup = document.getElementById('composerImageGroup');
+            const typingGroup = document.getElementById('composerTypingGroup');
+            const input = document.getElementById('composerTextInput');
+
+            textGroup.classList.add('hidden');
+            imgGroup.classList.add('hidden');
+            typingGroup.classList.add('hidden');
+
+            if (type === 'text') {
+                textGroup.classList.remove('hidden');
+                input.placeholder = 'พิมพ์ข้อความแชทที่นี่...';
+            } else if (type === 'timestamp') {
+                textGroup.classList.remove('hidden');
+                input.placeholder = 'เช่น วันนี้ 22:15 หรือ 14 ก.พ.';
+            } else if (type === 'image') {
+                imgGroup.classList.remove('hidden');
+            } else if (type === 'typing') {
+                typingGroup.classList.remove('hidden');
+            }
+        }
+
+        function insertEmoji(emoji) {
+            const input = document.getElementById('composerTextInput');
+            input.value += emoji;
+            input.focus();
+        }
+
+        function addMessageFromComposer() {
+            const type = document.getElementById('composerType').value;
+            const input = document.getElementById('composerTextInput');
+            const textVal = input.value.trim();
+
+            if (type === 'text' || type === 'timestamp') {
+                if (!textVal) {
+                    input.focus();
+                    return;
+                }
+                state.messages.push({
+                    id: 'msg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    type: type,
+                    sender: type === 'timestamp' ? 'system' : state.composerSender,
+                    text: textVal
+                });
+                input.value = '';
+                input.focus();
+            } else if (type === 'typing') {
+                state.messages.push({
+                    id: 'msg_' + Date.now(),
+                    type: 'typing',
+                    sender: 'them',
+                    text: 'กำลังพิมพ์...'
+                });
+            }
+
+            if (state.playback.visibleCount === state.messages.length - 1) {
+                state.playback.visibleCount = state.messages.length;
+                renderChatScreen(true);
+            } else {
+                renderChatScreen(false);
+            }
+
+            saveStateToStorage();
+            renderScriptList();
+        }
+
+        function handleChatImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                state.messages.push({
+                    id: 'img_' + Date.now(),
+                    type: 'image',
+                    sender: state.composerSender,
+                    image: e.target.result,
+                    text: '[รูปภาพ]'
+                });
+                if (state.playback.visibleCount === state.messages.length - 1) {
+                    state.playback.visibleCount = state.messages.length;
+                    renderChatScreen(true);
+                } else {
+                    renderChatScreen(false);
+                }
+                event.target.value = '';
+                saveStateToStorage();
+                renderScriptList();
+                showToast('เพิ่มรูปภาพลงในสคริปต์แล้ว');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderScriptList() {
+            const container = document.getElementById('scriptListContainer');
+            if (state.messages.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 border border-dashed border-[#22312A] rounded-2xl text-zinc-500 text-xs">
+                        ยังไม่มีข้อความในสคริปต์<br>พิมพ์ข้อความด้านบนหรือกด "ค่าเริ่มต้น" เพื่อโหลดตัวอย่าง
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.messages.map((msg, idx) => {
+                const isShown = idx < state.playback.visibleCount;
+                const isCurrentLast = idx === state.playback.visibleCount - 1;
+
+                let badgeHTML = '';
+                if (msg.type === 'timestamp') {
+                    badgeHTML = `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 text-[10px] font-medium">เวลา</span>`;
+                } else if (msg.type === 'typing') {
+                    badgeHTML = `<span class="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400 text-[10px] font-medium">กำลังพิมพ์</span>`;
+                } else if (msg.sender === 'me') {
+                    badgeHTML = `<span class="px-1.5 py-0.5 rounded bg-[#10B981]/20 text-[#34D399] text-[10px] font-semibold">เรา</span>`;
+                } else {
+                    badgeHTML = `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 text-[10px] font-semibold">เขา</span>`;
+                }
+
+                return `
+                    <div onclick="jumpToMessageIndex(${idx})" class="group flex items-center justify-between gap-2 p-2.5 rounded-xl border cursor-pointer transition ${
+                        isCurrentLast
+                            ? 'bg-[#10B981]/15 border-[#10B981]/60'
+                            : isShown
+                                ? 'bg-[#16201B] border-[#22312A] hover:border-[#2E4239]'
+                                : 'bg-[#0E1411] border-[#22312A]/60 opacity-55 hover:opacity-90'
+                    }">
+                        <div class="flex items-center gap-2 min-w-0 flex-1">
+                            <span class="text-[10px] font-mono text-zinc-500 w-4 shrink-0">${idx + 1}</span>
+                            ${badgeHTML}
+                            <span class="text-xs text-zinc-200 truncate">
+                                ${msg.type === 'image' ? '🖼️ [รูปภาพแนบ]' : escapeHtml(msg.text)}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-1 opacity-75 group-hover:opacity-100 shrink-0" onclick="event.stopPropagation()">
+                            <button onclick="moveMessage(${idx}, -1)" class="p-1 rounded hover:bg-[#22312A] text-zinc-400" title="เลื่อนขึ้น">
+                                <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="moveMessage(${idx}, 1)" class="p-1 rounded hover:bg-[#22312A] text-zinc-400" title="เลื่อนลง">
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                            </button>
+                            ${msg.type === 'text' || msg.type === 'timestamp'
+                                ? `<button onclick="openEditModal('${msg.id}')" class="p-1 rounded hover:bg-[#22312A] text-zinc-300" title="แก้ไข">
+                                       <i data-lucide="pencil" class="w-3 h-3"></i>
+                                   </button>`
+                                : ''
+                            }
+                            <button onclick="deleteMessage('${msg.id}')" class="p-1 rounded hover:bg-red-950 text-zinc-400 hover:text-red-400" title="ลบ">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function moveMessage(index, direction) {
+            const target = index + direction;
+            if (target < 0 || target >= state.messages.length) return;
+            const temp = state.messages[index];
+            state.messages[index] = state.messages[target];
+            state.messages[target] = temp;
+            saveStateToStorage();
+            renderScriptList();
+            renderChatScreen(false);
+        }
+
+        function deleteMessage(id) {
+            state.messages = state.messages.filter(m => m.id !== id);
+            if (state.playback.visibleCount > state.messages.length) {
+                state.playback.visibleCount = state.messages.length;
+            }
+            saveStateToStorage();
+            renderScriptList();
+            renderChatScreen(false);
+        }
+
+        function clearAllMessages() {
+            state.messages = [];
+            state.playback.visibleCount = 0;
+            saveStateToStorage();
+            renderScriptList();
+            renderChatScreen(false);
+            showToast('ล้างรายการข้อความทั้งหมดแล้ว');
+        }
+
+        // ==================== EDIT MODAL ====================
+        function openEditModal(id) {
+            const msg = state.messages.find(m => m.id === id);
+            if (!msg) return;
+            editingMessageId = id;
+            editModalSender = msg.sender === 'system' ? 'me' : msg.sender;
+            document.getElementById('editMessageText').value = msg.text;
+            setEditModalSender(editModalSender);
+            document.getElementById('editMessageModal').classList.remove('hidden');
+        }
+
+        function setEditModalSender(sender) {
+            editModalSender = sender;
+            document.getElementById('editSenderMe').className = sender === 'me'
+                ? 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-[#10B981] text-white'
+                : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-zinc-400';
+            document.getElementById('editSenderThem').className = sender === 'them'
+                ? 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 text-white'
+                : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-zinc-400';
+        }
+
+        function saveEditedMessage() {
+            const msg = state.messages.find(m => m.id === editingMessageId);
+            const newText = document.getElementById('editMessageText').value.trim();
+            if (msg && newText) {
+                msg.text = newText;
+                if (msg.type !== 'timestamp') {
+                    msg.sender = editModalSender;
+                }
+                saveStateToStorage();
+                renderScriptList();
+                renderChatScreen(false);
+            }
+            closeEditModal();
+        }
+
+        function closeEditModal() {
+            document.getElementById('editMessageModal').classList.add('hidden');
+            editingMessageId = null;
+        }
+
+        // ==================== BULK SCRIPT IMPORTER ====================
+        function openBulkModal() {
+            document.getElementById('bulkModal').classList.remove('hidden');
+        }
+
+        function closeBulkModal() {
+            document.getElementById('bulkModal').classList.add('hidden');
+        }
+
+        function processBulkScript(replaceExisting) {
+            const raw = document.getElementById('bulkScriptTextarea').value.trim();
+            if (!raw) {
+                closeBulkModal();
+                return;
+            }
+
+            const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+            const parsedMessages = [];
+
+            lines.forEach((line, i) => {
+                if (/^(เวลา|time)\s*[:：]/i.test(line)) {
+                    const text = line.replace(/^(เวลา|time)\s*[:：]\s*/i, '');
+                    parsedMessages.push({
+                        id: 'bulk_' + Date.now() + '_' + i,
+                        type: 'timestamp',
+                        sender: 'system',
+                        text
+                    });
+                } else if (/^(เขา|อีกฝั่ง|them|other)\s*[:：]/i.test(line)) {
+                    const text = line.replace(/^(เขา|อีกฝั่ง|them|other)\s*[:：]\s*/i, '');
+                    parsedMessages.push({
+                        id: 'bulk_' + Date.now() + '_' + i,
+                        type: 'text',
+                        sender: 'them',
+                        text
+                    });
+                } else {
+                    const text = line.replace(/^(เรา|ฝั่งเรา|me|i)\s*[:：]\s*/i, '');
+                    parsedMessages.push({
+                        id: 'bulk_' + Date.now() + '_' + i,
+                        type: 'text',
+                        sender: 'me',
+                        text
+                    });
+                }
+            });
+
+            if (replaceExisting) {
+                state.messages = parsedMessages;
+                state.playback.visibleCount = 0;
+            } else {
+                state.messages = [...state.messages, ...parsedMessages];
+            }
+
+            document.getElementById('bulkScriptTextarea').value = '';
+            closeBulkModal();
+            saveStateToStorage();
+            renderScriptList();
+            renderChatScreen(false);
+            showToast(`นำเข้าสคริปต์สำเร็จ ${parsedMessages.length} บรรทัด`);
+        }
+
+        // ==================== PROFILE & DEVICE UPDATES ====================
+        function handleAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                state.profile.avatar = e.target.result;
+                document.getElementById('previewAvatarSetting').src = e.target.result;
+                saveStateToStorage();
+                renderPhoneChrome();
+                renderChatScreen(false);
+                showToast('อัปเดตรูปโปรไฟล์แล้ว');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateProfileSetting(key, value) {
+            state.profile[key] = value;
+            saveStateToStorage();
+            renderPhoneChrome();
+            renderChatScreen(false);
+        }
+
+        function updatePlaybackSetting(key, value) {
+            state.playback[key] = value;
+            if (key === 'typingDelay') {
+                document.getElementById('lblTypingDelay').textContent = `${value} ms`;
+            }
+            saveStateToStorage();
+            renderChatScreen(false);
+        }
+
+        function updateDeviceSetting(key, value) {
+            state.device[key] = value;
+            saveStateToStorage();
+            renderPhoneChrome();
+        }
+
+        // ==================== EXPORT / IMPORT JSON ====================
+        function exportProjectJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `ChatMakerFLow_${Date.now()}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast('ดาวน์โหลดไฟล์โปรเจกต์ .JSON สำเร็จ');
+        }
+
+        function importProjectJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported.messages && imported.profile) {
+                        const defaults = getDefaultState();
+                        state = {
+                            ...defaults,
+                            ...imported,
+                            profile: { ...defaults.profile, ...(imported.profile || {}) },
+                            device: { ...defaults.device, ...(imported.device || {}) },
+                            playback: { ...defaults.playback, ...(imported.playback || {}), isTypingActive: false },
+                            theme: { ...defaults.theme, ...(imported.theme || {}) }
+                        };
+                        saveStateToStorage();
+                        syncControlsWithState();
+                        renderAll();
+                        showToast('โหลดโปรเจกต์สำเร็จ!');
+                    }
+                } catch (err) {
+                    showToast('ไฟล์ JSON ไม่ถูกต้อง');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ==================== UI TABS & THEATER RECORDING MODE ====================
+        function switchTab(tabName) {
+            ['script', 'profile', 'theme'].forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'tab-btn flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold bg-[#10B981] text-white shadow-md transition';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'tab-btn flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-[#16201B] transition';
+                }
+            });
+        }
+
+        function toggleTheaterMode() {
+            state.theaterMode = !state.theaterMode;
+            const header = document.getElementById('studioHeader');
+            const panel = document.getElementById('controlPanel');
+            const exitBtn = document.getElementById('exitTheaterBtn');
+            const topHint = document.getElementById('stageTopHint');
+
+            if (state.theaterMode) {
+                header.classList.add('hidden');
+                panel.classList.add('hidden');
+                topHint.classList.add('hidden');
+                exitBtn.classList.remove('hidden');
+                exitBtn.classList.add('flex');
+                showToast('เข้าสู่โหมดอัดคลิป (กด Spacebar เพื่อเล่นแชท, กด ESC เพื่อออก)');
+            } else {
+                header.classList.remove('hidden');
+                panel.classList.remove('hidden');
+                topHint.classList.remove('hidden');
+                exitBtn.classList.add('hidden');
+                exitBtn.classList.remove('flex');
+            }
+        }
+
+        // ==================== SYNC & RENDER HELPERS ====================
+        function syncControlsWithState() {
+            document.getElementById('previewAvatarSetting').src = state.profile.avatar || DEFAULT_AVATAR;
+            document.getElementById('inputContactName').value = state.profile.name || '';
+            document.getElementById('inputContactStatus').value = state.profile.status || '';
+            document.getElementById('inputContactHandle').value = state.profile.handle || '';
+            document.getElementById('chkActiveDot').checked = state.profile.isOnline;
+            document.getElementById('chkVerified').checked = state.profile.isVerified;
+
+            document.getElementById('selectAnimStyle').value = state.playback.animStyle || 'spring';
+            document.getElementById('chkAutoTyping').checked = state.playback.autoTyping;
+            document.getElementById('rangeTypingDelay').value = state.playback.typingDelay;
+            document.getElementById('lblTypingDelay').textContent = `${state.playback.typingDelay} ms`;
+            document.getElementById('chkShowSeen').checked = state.playback.showSeen;
+            document.getElementById('chkAutoScroll').checked = state.playback.autoScroll;
+
+            document.getElementById('inputPhoneTime').value = state.device.time;
+            document.getElementById('inputBattery').value = state.device.battery;
+            document.getElementById('chkShowFrame').checked = state.device.showFrame;
+
+            document.getElementById('pickerBgColor').value = state.theme.bgColor;
+            document.getElementById('pickerMyBubble').value = state.theme.myBubble;
+            document.getElementById('pickerMyText').value = state.theme.myText;
+            document.getElementById('pickerTheirBubble').value = state.theme.theirBubble;
+            document.getElementById('pickerTheirText').value = state.theme.theirText;
+            document.getElementById('chkUseGradient').checked = state.theme.useGradient;
+            document.getElementById('rangeBgBlur').value = state.theme.bgBlur;
+            document.getElementById('lblBgBlur').textContent = `${state.theme.bgBlur} px`;
+            document.getElementById('rangeBgDim').value = state.theme.bgDim;
+            document.getElementById('lblBgDim').textContent = `${state.theme.bgDim}%`;
+
+            syncSoundButtonUI();
+            syncChromeButtons();
+            setPlatform(state.platform);
+        }
+
+        function renderAll() {
+            renderPhoneChrome();
+            renderChatScreen(false);
+            renderScriptList();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-2.5 rounded-xl bg-[#111815]/95 border border-[#10B981]/50 text-xs font-medium text-white shadow-xl backdrop-blur-md flex items-center gap-2 anim-fade-up';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#10B981]"></span><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+    </script>
+<!-- ==================== ปรับรูป (ซูม/เลื่อน) + ลากย้ายสคริปต์ ==================== -->
+<style>
+    #cropCanvas { touch-action: none; cursor: grab; border-radius: 14px; background: #000; }
+    #cropCanvas:active { cursor: grabbing; }
+    #chatMessagesContainer img.h-auto { max-height: 340px; }
+    #scriptListContainer > .group { cursor: grab; }
+    .drag-handle { touch-action: none; }
+    .drag-ghost { opacity: .35; border: 1px dashed #34D399 !important; }
+    /* ต้องปิด transition ของรายการที่กำลังลาก ไม่อย่างนั้นจะตามเมาส์ช้า */
+    .drag-fallback { transition: none !important; opacity: .97 !important; cursor: grabbing !important;
+        border-color: #34D399 !important; box-shadow: 0 16px 34px rgba(0,0,0,.65); }
+    .drag-fallback > * { transform: scale(1.02); }
+</style>
+
+<div id="cropModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3">
+    <div class="bg-[#111815] border border-[#22312A] rounded-2xl p-4 space-y-3 w-full max-w-sm max-h-full overflow-y-auto">
+        <div>
+            <h3 id="cropTitle" class="font-display font-bold text-base text-white"></h3>
+            <p class="text-[11px] text-zinc-400">ลากเพื่อเลื่อนรูป ใช้ล้อเมาส์ สองนิ้ว หรือแถบเลื่อนเพื่อซูม</p>
+        </div>
+        <div id="cropRatios" class="flex gap-1.5"></div>
+        <div class="flex justify-center"><canvas id="cropCanvas"></canvas></div>
+        <div class="flex items-center gap-3 text-xs text-zinc-300">
+            <span>ซูม</span>
+            <input type="range" id="cropZoom" min="1" max="5" step="0.01" class="flex-1">
+            <span id="cropZoomText" class="w-10 text-right text-[#34D399]"></span>
+        </div>
+        <div class="flex flex-wrap justify-end gap-2 text-xs">
+            <button id="cropReset" class="mr-auto px-3 py-2 rounded-xl bg-[#16201B] text-zinc-300">จัดกึ่งกลาง</button>
+            <button id="cropRaw" class="px-3 py-2 rounded-xl bg-[#16201B] text-zinc-300" title="เหมาะกับ GIF ที่ต้องการให้ยังขยับ">ใช้รูปเต็มต้นฉบับ</button>
+            <button id="cropCancel" class="px-3 py-2 rounded-xl bg-[#16201B] text-zinc-300">ยกเลิก</button>
+            <button id="cropOk" class="px-4 py-2 rounded-xl bg-[#10B981] font-semibold text-white">ใช้รูปนี้</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+(() => {
+    const $ = id => document.getElementById(id);
+    const canvas = $('cropCanvas'), ctx = canvas.getContext('2d'), slider = $('cropZoom');
+    const originals = {};   // จำรูปต้นฉบับ+ตำแหน่งไว้ปรับซ้ำ (เฉพาะรอบที่เปิดหน้านี้)
+    let c = null;           // สถานะของหน้าต่างปรับรูป
+
+    const scale = () => Math.max(canvas.width / c.img.naturalWidth, canvas.height / c.img.naturalHeight) * c.zoom;
+
+    function draw() {
+        const W = canvas.width, H = canvas.height, s = scale();
+        const sw = W / s, sh = H / s;
+        c.x = Math.min(Math.max(c.x, sw / 2), c.img.naturalWidth - sw / 2);
+        c.y = Math.min(Math.max(c.y, sh / 2), c.img.naturalHeight - sh / 2);
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(c.img, c.x - sw / 2, c.y - sh / 2, sw, sh, 0, 0, W, H);
+        if (c.circle) {
+            ctx.beginPath();
+            ctx.rect(0, 0, W, H);
+            ctx.arc(W / 2, H / 2, W / 2 - 2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,0,0,.6)';
+            ctx.fill('evenodd');
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,.3)';
+        ctx.beginPath();
+        for (const t of [1 / 3, 2 / 3]) {
+            ctx.moveTo(W * t, 0); ctx.lineTo(W * t, H);
+            ctx.moveTo(0, H * t); ctx.lineTo(W, H * t);
+        }
+        ctx.stroke();
+        slider.value = c.zoom;
+        $('cropZoomText').textContent = c.zoom.toFixed(1) + 'x';
+    }
+
+    const setZoom = z => { c.zoom = Math.min(5, Math.max(1, z)); draw(); };
+    const center = () => { c.zoom = 1; c.x = c.img.naturalWidth / 2; c.y = c.img.naturalHeight / 2; };
+
+    function setRatio(r) {
+        c.ratio = r;
+        const maxW = Math.min(320, window.innerWidth - 64), maxH = window.innerHeight * 0.48;
+        const w = Math.min(maxW, maxH * r);
+        canvas.style.width = w + 'px';
+        canvas.style.height = w / r + 'px';
+        canvas.width = Math.round(w * 2);
+        canvas.height = Math.round(w * 2 / r);
+        $('cropRatios').querySelectorAll('button').forEach(b => {
+            b.className = 'flex-1 py-1.5 rounded-lg text-xs ' +
+                (Number(b.dataset.r) === r ? 'bg-[#10B981] text-white font-semibold' : 'bg-[#16201B] text-zinc-400');
+        });
+        draw();
+    }
+
+    function close() { $('cropModal').classList.add('hidden'); c = null; }
+
+    // opts: {key, src, title, ratios:[[ชื่อ, อัตราส่วน]], circle, maxW, current, apply}
+    function openCropper(opts) {
+        const saved = originals[opts.key];
+        const reuse = saved && (!opts.current || saved.out === opts.current);
+        const src = reuse ? saved.src : opts.src;
+        const img = new Image();
+        img.onerror = () => showToast('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG');
+        img.onload = () => {
+            const ratios = opts.ratios.map(([n, r]) => [n, r || img.naturalWidth / img.naturalHeight]);
+            c = { ...opts, src, img, zoom: 1, x: 0, y: 0 };
+            center();
+            if (reuse) Object.assign(c, saved.view);
+            $('cropTitle').textContent = opts.title;
+            $('cropRatios').innerHTML = ratios.length > 1
+                ? ratios.map(([n, r]) => `<button data-r="${r}">${n}</button>`).join('') : '';
+            $('cropRatios').querySelectorAll('button').forEach(b => b.onclick = () => setRatio(Number(b.dataset.r)));
+            $('cropModal').classList.remove('hidden');
+            setRatio((reuse && saved.view.ratio) || ratios[0][1]);
+        };
+        img.src = src;
+    }
+
+    function finish(useRaw) {
+        let out = c.src;
+        if (!useRaw) {
+            const s = scale(), sw = canvas.width / s, sh = canvas.height / s;
+            const o = document.createElement('canvas');
+            o.width = Math.max(1, Math.round(Math.min(c.maxW, sw)));
+            o.height = Math.max(1, Math.round(o.width / c.ratio));
+            const g = o.getContext('2d');
+            g.drawImage(c.img, c.x - sw / 2, c.y - sh / 2, sw, sh, 0, 0, o.width, o.height);
+            try {
+                out = o.toDataURL('image/webp', 0.9);
+                if (!out.startsWith('data:image/webp')) {
+                    g.globalCompositeOperation = 'destination-over';
+                    g.fillStyle = '#fff';
+                    g.fillRect(0, 0, o.width, o.height);
+                    out = o.toDataURL('image/jpeg', 0.9);
+                }
+            } catch (e) { return showToast('ครอปรูปนี้ไม่ได้ ลองอัปโหลดไฟล์ใหม่'); }
+        }
+        const apply = c.apply;
+        const key = apply(out) || c.key;
+        originals[key] = { src: c.src, out, view: { zoom: c.zoom, x: c.x, y: c.y, ratio: c.ratio } };
+        close();
+        saveStateToStorage();
+        renderAll();
+    }
+
+    // ลาก / จีบนิ้ว / ล้อเมาส์
+    const points = new Map();
+    canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); points.set(e.pointerId, e); };
+    canvas.onpointermove = e => {
+        const prev = points.get(e.pointerId);
+        if (!prev || !c) return;
+        const other = [...points.values()].find(p => p.pointerId !== e.pointerId);
+        points.set(e.pointerId, e);
+        const k = canvas.width / canvas.getBoundingClientRect().width / scale() / (other ? 2 : 1);
+        c.x -= (e.clientX - prev.clientX) * k;
+        c.y -= (e.clientY - prev.clientY) * k;
+        if (other) {
+            const d = p => Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY);
+            setZoom(c.zoom * d(e) / (d(prev) || 1));
+        } else draw();
+    };
+    canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => points.delete(e.pointerId);
+    canvas.addEventListener('wheel', e => { e.preventDefault(); setZoom(c.zoom * Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+    slider.oninput = () => setZoom(Number(slider.value));
+    $('cropReset').onclick = () => { center(); draw(); };
+    $('cropRaw').onclick = () => finish(true);
+    $('cropOk').onclick = () => finish(false);
+    $('cropCancel').onclick = close;
+
+    // กันคีย์ลัด (Spacebar, R, ลูกศร) ทำงานระหว่างปรับรูป
+    window.addEventListener('keydown', e => {
+        if (!c) return;
+        e.stopPropagation();
+        if (e.key === 'Escape') close();
+    }, true);
+
+    // ---------- เชื่อมกับรูปแต่ละประเภท ----------
+    const avatarOpts = src => ({
+        key: 'avatar', src, title: 'ปรับรูปโปรไฟล์', circle: true, maxW: 400, ratios: [['1:1', 1]],
+        apply: out => { state.profile.avatar = out; $('previewAvatarSetting').src = out; }
+    });
+    const bgOpts = src => {
+        const box = $('chatBgColorLayer');
+        return {
+            key: 'bg', src, title: 'ปรับรูปพื้นหลังแชท', maxW: 900,
+            ratios: [['จอแชท', box.clientWidth / box.clientHeight || 0.65]],
+            apply: out => { state.theme.bgImage = out; }
+        };
+    };
+    const chatRatios = [['ต้นฉบับ', 0], ['1:1', 1], ['4:5', 0.8], ['16:9', 16 / 9]];
+
+    function readFile(event, then) {
+        const file = event.target.files[0];
+        event.target.value = '';   // เลือกไฟล์เดิมซ้ำได้
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => then(e.target.result);
+        reader.readAsDataURL(file);
+    }
+    const fresh = opts => { delete originals[opts.key]; openCropper(opts); };
+
+    window.handleAvatarUpload = e => readFile(e, src => fresh(avatarOpts(src)));
+    window.handleBgImageUpload = e => readFile(e, src => fresh(bgOpts(src)));
+    window.handleChatImageUpload = e => readFile(e, src => fresh({
+        key: 'new', src, title: 'ปรับรูปก่อนส่งในแชท', maxW: 900, ratios: chatRatios,
+        apply: out => {
+            const id = 'img_' + Date.now();
+            const atEnd = state.playback.visibleCount === state.messages.length;
+            state.messages.push({ id, type: 'image', sender: state.composerSender, image: out, text: '[รูปภาพ]' });
+            if (atEnd) state.playback.visibleCount++;
+            return id;
+        }
+    }));
+
+    function addEditButton(label, onClick, after) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.className = 'px-3 py-1.5 rounded-xl bg-[#0B0F0D] border border-[#22312A] text-xs text-[#34D399]';
+        b.onclick = onClick;
+        after.after(b);
+    }
+    addEditButton('ปรับซูม/ตำแหน่งรูปโปรไฟล์', () => {
+        const cur = state.profile.avatar;
+        if (!cur || cur === DEFAULT_AVATAR) return showToast('อัปโหลดรูปโปรไฟล์ก่อน');
+        openCropper({ ...avatarOpts(cur), current: cur });
+    }, $('previewAvatarSetting').closest('.flex.items-center.gap-4'));
+    addEditButton('ปรับซูม/ตำแหน่งพื้นหลัง', () => {
+        const cur = state.theme.bgImage;
+        if (!cur) return showToast('อัปโหลดรูปพื้นหลังก่อน');
+        openCropper({ ...bgOpts(cur), current: cur });
+    }, $('bgImageInput').closest('label'));
+
+    // ---------- รายการสคริปต์: ปุ่มจับ, ปุ่มปรับรูป, ลากย้าย ----------
+    const list = $('scriptListContainer');
+    const render = window.renderScriptList;
+    window.renderScriptList = (...args) => {
+        render(...args);
+        list.querySelectorAll(':scope > .group').forEach((row, i) => {
+            const msg = state.messages[i];
+            const handle = document.createElement('span');
+            handle.className = 'drag-handle shrink-0 px-1 py-1 text-base leading-none text-zinc-500';
+            handle.textContent = '⠿';
+            handle.title = 'ลากเพื่อย้ายลำดับ';
+            handle.onclick = e => e.stopPropagation();
+            row.firstElementChild.prepend(handle);
+            if (msg.type !== 'image') return;
+            const b = document.createElement('button');
+            b.className = 'px-1.5 py-0.5 rounded text-[10px] text-[#34D399] hover:bg-[#22312A]';
+            b.textContent = 'ปรับรูป';
+            b.onclick = () => openCropper({
+                key: msg.id, src: msg.image, current: msg.image, title: 'ปรับรูปในแชท', maxW: 900, ratios: chatRatios,
+                apply: out => { msg.image = out; }
+            });
+            row.lastElementChild.prepend(b);
+        });
+    };
+
+    if (!window.Sortable) return showToast('โหลดระบบลากย้ายไม่สำเร็จ ใช้ปุ่มลูกศรแทนได้');
+    Sortable.create(list, {
+        draggable: '.group',
+        filter: 'button',
+        preventOnFilter: false,
+        delay: 180,                  // จอสัมผัส: กดค้างแล้วลาก จึงยังปัดเลื่อนรายการได้
+        delayOnTouchOnly: true,
+        animation: 220,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        forceFallback: true,
+        fallbackOnBody: true,
+        fallbackTolerance: 4,        // คลิกธรรมดายังกระโดดไปข้อความได้
+        fallbackClass: 'drag-fallback',
+        ghostClass: 'drag-ghost',
+        scrollSensitivity: 70,
+        scrollSpeed: 12,
+        bubbleScroll: true,
+        onEnd: ({ oldDraggableIndex: from, newDraggableIndex: to }) => {
+            if (from === to) return;
+            const [moved] = state.messages.splice(from, 1);
+            state.messages.splice(to, 0, moved);
+            moveMessage(to, 0);      // บันทึกและวาดใหม่
+        }
+    });
+})();
+</script>
+</body>
+</html>
